@@ -5,18 +5,15 @@
   dotnix-utils,
   dotnix-constants,
   dotnix-pkgs,
-  inputs,
   ...
 }: let
   cfg = config.dotnix.apps.opencode;
   inherit (dotnix-constants) user;
   homeDir = config.users.users."${user.name}".home;
-  hm-dag = inputs.home-manager.lib.hm.dag;
   openrouterApiKeyPath = config.age.secrets."openrouter-api-key".path;
   zAiApiKeyPath = config.age.secrets."z-ai-api-key".path;
   deepseekApiKeyPath = config.age.secrets."deepseek-api-key".path;
   inferenceTwistoyApiKeyPath = config.age.secrets."inference-twistoy-api-key".path;
-  dotcodeMemoryDbUrlPath = config.age.secrets."dotcode-memory-db-url".path;
 
   opencodeConfig = {
     "$schema" = "https://opencode.ai/config.json";
@@ -60,13 +57,11 @@
         };
       };
     };
-    plugin = ["${homeDir}/dotcode/dist/index.js"];
   };
 
   tuiConfig = {
     "$schema" = "https://opencode.ai/tui.json";
     theme = "catppuccin";
-    plugin = ["${homeDir}/dotcode/dist/dotcode-tui.js"];
   };
 
   # fetch claude skills repo
@@ -100,14 +95,6 @@ in {
         force = true;
       };
 
-      xdg.configFile."dotcode/config.toml" = {
-        text = ''
-          [database]
-          memory_url = "{file:${dotcodeMemoryDbUrlPath}}"
-        '';
-        force = true;
-      };
-
       home = {
         file = {
           "${homeDir}/.opencode/scripts" = {
@@ -127,19 +114,6 @@ in {
           };
         };
       };
-
-      home.activation.setup-dotcode = hm-dag.entryAfter ["linkGeneration"] ''
-        # activation runs with a minimal PATH (home.path only); expose git+ssh
-        # so `git clone git@...` can fork ssh.
-        export PATH="${pkgs.git}/bin:${pkgs.openssh}/bin:${pkgs.coreutils}/bin:$PATH"
-        if [ ! -d "${homeDir}/dotcode" ]; then
-          $DRY_RUN_CMD git clone git@github.com:TwIStOy/dotcode.git "${homeDir}/dotcode"
-        fi
-        if [ ! -f "${homeDir}/dotcode/dist/index.js" ]; then
-          $DRY_RUN_CMD ${pkgs.bun}/bin/bun install --cwd "${homeDir}/dotcode"
-          $DRY_RUN_CMD ${pkgs.bun}/bin/bun run --cwd "${homeDir}/dotcode" build
-        fi
-      '';
     };
   };
 }
