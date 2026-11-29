@@ -10,34 +10,15 @@
   cfg = config.dotnix.apps.opencode;
   inherit (dotnix-constants) user;
   homeDir = config.users.users."${user.name}".home;
-  openrouterApiKeyPath = config.age.secrets."openrouter-api-key".path;
   zAiApiKeyPath = config.age.secrets."z-ai-api-key".path;
-  deepseekApiKeyPath = config.age.secrets."deepseek-api-key".path;
-  inferenceTwistoyApiKeyPath = config.age.secrets."inference-twistoy-api-key".path;
 
   opencodeConfig = {
     "$schema" = "https://opencode.ai/config.json";
     autoupdate = false;
     provider = {
-      openrouter = {
-        options = {
-          baseURL = "https://ai-proxy.chatwise.app/openrouter";
-          apiKey = "{file:${openrouterApiKeyPath}}";
-        };
-      };
       zai-coding-plan = {
         options = {
           apiKey = "{file:${zAiApiKeyPath}}";
-        };
-      };
-      deepseek = {
-        options = {
-          apiKey = "{file:${deepseekApiKeyPath}}";
-        };
-      };
-      inference-twistoy = {
-        options = {
-          apiKey = "{file:${inferenceTwistoyApiKeyPath}}";
         };
       };
     };
