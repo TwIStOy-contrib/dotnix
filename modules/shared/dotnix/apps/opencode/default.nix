@@ -49,8 +49,8 @@
   claudeSkills = pkgs.fetchFromGitHub {
     owner = "anthropics";
     repo = "skills";
-    rev = "69c0b1a0674149f27b61b2635f935524b6add202";
-    sha256 = "sha256-pllFZoWRdtLliz/5pLWks0V9nKFMzeWoRcmFgu2UWi8=";
+    rev = "e4bb5d960d87126ff3b3a8af1a104b7db67560ba";
+    sha256 = "sha256-Gr9LatjawHHK9uKpoclWoiDHZ0NTpP3/4Pmeatl8p/Q=";
   };
 
   inherit (dotnix-pkgs.wrapped-programs) opencode;

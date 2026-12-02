@@ -26,20 +26,20 @@ in {
           ];
         };
         themes = let
-          rev = "d2bbee4f7e7d5bac63c054e4d8eca57954b31471";
+          rev = "6810349b28055dce54076712fc05fc68da4b8ec0";
         in {
           catppuccin-mocha = {
             src = builtins.fetchurl {
               name = "bat-theme-catppuccin-mocha";
               url = "https://raw.githubusercontent.com/catppuccin/bat/${rev}/themes/Catppuccin%20Mocha.tmTheme";
-              sha256 = "sha256:0jrpfd06hviw82xl74m3favq58a586wa7h1qymakx14l8zla26sh";
+              sha256 = "sha256-OVVm8IzrMBuTa5HAd2kO+U9662UbEhVT8gHJnCvUqnc=";
             };
           };
           catppuccin-latte = {
             src = builtins.fetchurl {
               name = "bat-theme-catppuccin-latte";
               url = "https://raw.githubusercontent.com/catppuccin/bat/${rev}/themes/Catppuccin%20Latte.tmTheme";
-              sha256 = "sha256-nTJYvQuXw8XnioTJqJmAsg8MMYJKiFEHKKCcTEtZHsc=";
+              sha256 = "sha256-ot22W/z3MogC7kdw0eNO9Ak6IP1cMAvjE4yZ+KRe1cs=";
             };
           };
         };

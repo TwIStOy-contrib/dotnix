@@ -51,7 +51,7 @@
 
       window-title-font-family = "Maple Mono NF CN";
 
-      # custom-shader = "ghostty-shader-playground/shaders/cursor_frozen.glsl";
+      # custom-shader = "ghostty-shader-playground/public/shaders/cursor_frozen.glsl";
 
       auto-update-channel = "tip";
       cursor-click-to-move = "true";
@@ -176,8 +176,8 @@ in {
             # https://github.com/KroneCorylus/ghostty-shader-playground.git
             owner = "KroneCorylus";
             repo = "ghostty-shader-playground";
-            rev = "b539cea7b34cdc883726db018ae09e8e3f862aea";
-            sha256 = "sha256-dfk2Ti+T1jEC5M8ijaO1KnfzW6MP5yswovZgoptqO3A=";
+            rev = "7295ebf717f236f114912ec5de0d8ce91661448f";
+            sha256 = "sha256-Z3jF76MnyEGQuzfeZNTyOhpGAiGfhm6rnkdeBIpsJck=";
           };
         };
       };

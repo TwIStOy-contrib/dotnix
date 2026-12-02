@@ -12,12 +12,12 @@
   # version validated on the work machine (~/.config/tmux).
   tmux-catppuccin = pkgs-unstable.tmuxPlugins.mkTmuxPlugin {
     pluginName = "catppuccin";
-    version = "2.3.0";
+    version = "2.3.2";
     src = pkgs-unstable.fetchFromGitHub {
       owner = "catppuccin";
       repo = "tmux";
-      rev = "v2.3.0";
-      hash = "sha256-3CJRQCgS8NAN7vOLBjNGiHbGXTIrIyY/FLmfZrXcEYc=";
+      rev = "v2.3.2";
+      hash = "sha256-BIuMmx+UQR3pX692yRYQprpnSYxnusmydHUOVSnbTIU=";
     };
   };
 

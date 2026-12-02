@@ -183,8 +183,8 @@ in {
               src = pkgs.fetchFromGitHub {
                 owner = "oh-my-fish";
                 repo = "plugin-foreign-env";
-                rev = "3ee95536106c11073d6ff466c1681cde31001383";
-                sha256 = "sha256-vyW/X2lLjsieMpP9Wi2bZPjReaZBkqUbkh15zOi8T4Y=";
+                rev = "b693237c3027b81ac3760d60d159d2be4925ed1c";
+                sha256 = "sha256-JyAFxYkPQZs4TfVfBVPKa202SXsAZCyCLzVW+6/PASA=";
               };
             }
           ];

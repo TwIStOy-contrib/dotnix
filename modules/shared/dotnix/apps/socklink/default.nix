@@ -14,12 +14,12 @@
   #   https://github.com/mshroyer/socklink
   socklinkPkg = pkgs.stdenvNoCC.mkDerivation {
     pname = "socklink";
-    version = "0.3.2-unstable-2026-01-27";
+    version = "0.3.4";
     src = pkgs.fetchFromGitHub {
       owner = "mshroyer";
       repo = "socklink";
-      rev = "37169a8c9be9fb04395edbf21b1503ce9dba2094";
-      hash = "sha256-/TK7WBH+8Cu8LY/gY7r0R5xnDIPhSenc0S58IaTUcd0=";
+      rev = "v0.3.4";
+      hash = "sha256-O3WEiQ1wlbCIVcQkNPC4VbaAo75dn38ttnpWelEtp2A=";
     };
 
     dontConfigure = true;

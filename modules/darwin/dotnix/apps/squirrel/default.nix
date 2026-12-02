@@ -10,8 +10,8 @@
   oh-my-rime = pkgs.fetchFromGitHub {
     owner = "Mintimate";
     repo = "oh-my-rime";
-    rev = "1d93351a15f8b9dd66847ee887374c962bea4764";
-    hash = "sha256-hDWJBBZQsROD5qp8XNqChgJhLODLAjg819/Y5q3dlIc=";
+    rev = "f71b73bf45473920250de715b2d082eca554c7ec";
+    hash = "sha256-mZifGT+UM2x6+TqsRFSLPPDSCNWh3wQU3FRRtH+d/kQ=";
   };
 
   # Wanxiang (万象) language model for Rime. Improves long-sentence accuracy.
@@ -23,11 +23,11 @@
   # assets get re-uploaded periodically, which changes the content hash and
   # breaks reproducible Nix fetches. We pin to an immutable mirror under
   # TwIStOy-contrib/rime-assets instead. To move to a newer snapshot, create
-  # a new immutable release (v2, v3, ...) there and bump both `url` and
+  # a new immutable release (v3, v4, ...) there and bump both `url` and
   # `hash` — never overwrite an existing versioned release.
   wanxiang-gram = pkgs.fetchurl {
-    url = "https://github.com/TwIStOy-contrib/rime-assets/releases/download/v1/wanxiang-lts-zh-hans.gram";
-    hash = "sha256-5+DhVkiYe1Bx3AohNc9BeQycvCe7tqYqjeD+Ljqivzo=";
+    url = "https://github.com/TwIStOy-contrib/rime-assets/releases/download/v2/wanxiang-lts-zh-hans.gram";
+    hash = "sha256-6d3VAbfVNrxeoTRvj5AK5JpxmgW+NJ4KF8sn5xcUPKU=";
   };
 in {
   options.dotnix.apps.squirrel = {

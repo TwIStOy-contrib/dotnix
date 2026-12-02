@@ -10,8 +10,8 @@
   rime-scheme = pkgs.fetchFromGitHub {
     owner = "Mintimate";
     repo = "oh-my-rime";
-    rev = "1d93351a15f8b9dd66847ee887374c962bea4764";
-    hash = "sha256-hDWJBBZQsROD5qp8XNqChgJhLODLAjg819/Y5q3dlIc=";
+    rev = "f71b73bf45473920250de715b2d082eca554c7ec";
+    hash = "sha256-mZifGT+UM2x6+TqsRFSLPPDSCNWh3wQU3FRRtH+d/kQ=";
   };
 in {
   options.dotnix.utils.rime-scheme = {
