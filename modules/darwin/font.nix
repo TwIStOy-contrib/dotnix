@@ -6,10 +6,10 @@
   ...
 }: let
   mapleMono = pkgs-unstable.maple-mono.NF-CN-unhinted.overrideAttrs (finalAttrs: _: {
-    version = "8.0-beta.3";
+    version = "8.0-beta.4";
     src = pkgs-unstable.fetchurl {
       url = "https://github.com/subframe7536/maple-font/releases/download/v${finalAttrs.version}/${finalAttrs.pname}.zip";
-      hash = "sha256-ZvaxraUJE+ipzoE06RqwvNPYTgd+MCF0c1hFKvhDpBc=";
+      hash = "sha256-TUx78lpChDsWFx1qoNXktKOEemlct164usxdPH5CGPM=";
     };
   });
 
