@@ -7,6 +7,9 @@
   neovim-nightly-pkgs,
   ...
 }: let
+  # Loaded by `nvim` at runtime (see init-dora below). This checkout is not
+  # managed by the flake: no activation-time clone of an unpinned HEAD, so
+  # `nvim` only works on machines where TwIStOy/dotvim was cloned manually.
   user-dotpath = "${config.home.homeDirectory}/.dotvim";
 
   nightlyVimPlugins = neovim-nightly-pkgs.vimPlugins;
