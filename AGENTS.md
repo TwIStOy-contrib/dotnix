@@ -224,7 +224,7 @@ Set in `hosts/<hostname>/default.nix`:
 2. **Never skip** `.vim-template*` files in operations
 3. **Always run** `just check` before committing
 4. **Format before commit** with `just fmt`
-5. **Use nixos-26.05** channel (stable), `pkgs-unstable` for bleeding-edge
+5. **Use nixos-26.11** channel (stable), `pkgs-unstable` for bleeding-edge
 6. **Test on target platform** (darwin vs nixos have different modules)
 7. **Secrets via agenix** - never commit plaintext secrets
 

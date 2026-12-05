@@ -19,35 +19,37 @@ in {
       programs.vscode = {
         enable = true;
         package = pkgs-unstable.vscodium;
-        extensions =
-          (with extensions.vscode-marketplace; [
-            github.copilot
-            github.copilot-chat
-            ms-vscode-remote.remote-ssh
-            ms-vscode-remote.remote-ssh-edit
-            ms-vscode-remote.remote-containers
-            ms-vscode.remote-explorer
-            llvm-vs-code-extensions.vscode-clangd
-            xaver.clang-format
-            thang-nm.catppuccin-perfect-icons
-            catppuccin.catppuccin-vsc
-            catppuccin.catppuccin-vsc-icons
-            vscodevim.vim
-          ])
-          ++ (with extensions.open-vsx; [
-            mkhl.direnv
-            draivin.hsnips
-            draivin.hscopes
-            skellock.just
-            jnoortheen.nix-ide
-            wakatime.vscode-wakatime
-            rust-lang.rust-analyzer
-          ]);
-        enableUpdateCheck = false;
-        enableExtensionUpdateCheck = false;
-        userSettings = import ./settings.nix {inherit pkgs pkgs-unstable;};
-        userTasks = {};
-        keybindings = import ./keymaps.nix;
+        profiles.default = {
+          extensions =
+            (with extensions.vscode-marketplace; [
+              github.copilot
+              github.copilot-chat
+              ms-vscode-remote.remote-ssh
+              ms-vscode-remote.remote-ssh-edit
+              ms-vscode-remote.remote-containers
+              ms-vscode.remote-explorer
+              llvm-vs-code-extensions.vscode-clangd
+              xaver.clang-format
+              thang-nm.catppuccin-perfect-icons
+              catppuccin.catppuccin-vsc
+              catppuccin.catppuccin-vsc-icons
+              vscodevim.vim
+            ])
+            ++ (with extensions.open-vsx; [
+              mkhl.direnv
+              draivin.hsnips
+              draivin.hscopes
+              skellock.just
+              jnoortheen.nix-ide
+              wakatime.vscode-wakatime
+              rust-lang.rust-analyzer
+            ]);
+          enableUpdateCheck = false;
+          enableExtensionUpdateCheck = false;
+          userSettings = import ./settings.nix {inherit pkgs pkgs-unstable;};
+          userTasks = {};
+          keybindings = import ./keymaps.nix;
+        };
       };
     };
   };
