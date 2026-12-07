@@ -62,13 +62,16 @@ in {
 
           xclip
           fswatch
-
-          ffmpeg-full
         ];
+        # nixos-26.11 ffmpeg-full -> whisper-cpp -> llama-cpp 1.0.0 fails
+        # test-quant-type-selection on darwin (stale Qwen3.6-27B snapshot:
+        # MXFP4_MOE listed 498, matched 306). nixos-unstable-small ships
+        # llama-cpp 1.1.0 with that snapshot regenerated.
         unstablePkgs = with pkgs-unstable; [
           curl
           grpcurl
           jc
+          ffmpeg-full
         ];
         nurPackages = [nur-hawtian.packages.${pkgs.stdenv.hostPlatform.system}.rime-ls];
       in
