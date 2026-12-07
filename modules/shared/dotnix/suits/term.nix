@@ -62,13 +62,14 @@ in {
 
           xclip
           fswatch
-
-          ffmpeg-full
         ];
+        # nixos-26.11 ffmpeg-full pulls whisper-cpp -> llama-cpp 1.0.0, whose
+        # test-quant-type-selection fails on darwin. Unstable ships 1.1.0.
         unstablePkgs = with pkgs-unstable; [
           curl
           grpcurl
           jc
+          ffmpeg-full
         ];
         nurPackages = [nur-hawtian.packages.${pkgs.stdenv.hostPlatform.system}.rime-ls];
       in
