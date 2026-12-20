@@ -189,11 +189,11 @@
         "nixvim": "nixvim"
       },
       "locked": {
-        "lastModified": 1795512391,
-        "narHash": "sha256-GUIelzTslECZa8k61v84H/+Xw5TqEdixb12o7cSAArM=",
+        "lastModified": 1797767137,
+        "narHash": "sha256-v6DqRM8gBRxpLzMKrJWqixkOfePVXI1OoEYgh86thtw=",
         "owner": "TwIStOy",
         "repo": "dotvim",
-        "rev": "9d0741e0b280a319c981c306af788f89ee2ad3ab",
+        "rev": "5ee14c08b561e903b8109206d0750e9f92522cfb",
         "type": "github"
       },
       "original": {
