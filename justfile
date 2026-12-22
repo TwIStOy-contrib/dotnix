@@ -44,7 +44,9 @@ _macos_switch hostname details="no": _cleanup_rime_ls_build_prism_bin _cleanup_a
   @sudo -E ./result/sw/bin/darwin-rebuild switch --flake .#{{hostname}} {{ if details != "no" { "--show-trace" } else { "" } }}
 
 _nixos_switch hostname details="no": _cleanup_rime_ls_build_prism_bin _cleanup_atuin_config
-  @sudo nixos-rebuild switch --flake .#{{hostname}}
+  # Evaluate and build as the invoking user so git+ssh inputs use its ssh config;
+  # only the activation is elevated.
+  @nixos-rebuild switch --elevate sudo --flake .#{{hostname}}
 
 _cleanup_rime_ls_build_prism_bin:
   -@rm $HOME/.local/share/rime-ls-files/build/flypy.prism.bin
