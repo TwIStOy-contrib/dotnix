@@ -9,7 +9,6 @@
   cfg = config.dotnix.development.languages.cpp;
 
   gcc = pkgs-unstable.gcc14;
-  # inherit (pkgs-unstable) gcc;
   nixAwareClangdConfig = pkgs.stdenv.mkDerivation {
     name = "nix-aware-clangd-config";
 
@@ -46,7 +45,6 @@ in {
         cmake-language-server
         llvmPackages_19.clang-tools
       ]);
-    # generate clangd user configuration file
 
     home-manager = dotnix-utils.hm.hmConfig (
       if pkgs.stdenv.hostPlatform.isDarwin

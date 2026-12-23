@@ -2,16 +2,13 @@
   isVimTemplateFile = path:
     nixpkgs.lib.strings.hasPrefix ".vim-template:" path;
   isDefaultNix = path: path == "default.nix";
-  # check if the file is a nix file, but skip `default.nix` and 'vim-template' files
   isNixFile = path:
     !(isDefaultNix path)
     && !(isVimTemplateFile path)
     && nixpkgs.lib.strings.hasSuffix ".nix" path;
-  # check if the directory contains a default.nix file
   directoryContainsDefaultNix = path:
     builtins.pathExists
     (path + "/default.nix");
-  # check if the attribute is a nix module
   mkIfNixModule = root: path: filetype: let
     fullPath = root + "/" + path;
   in

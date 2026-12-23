@@ -15,7 +15,6 @@ let
     then import filePath
     else import defaultPath;
 
-  # env-unrelated constants
   constants = import ./constants.nix;
 in rec {
   inherit availableEnvs varFor;

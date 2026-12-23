@@ -1,29 +1,11 @@
--- rex-nvim-im.lua: switch the macOS input method with the focused nvim
--- block's mode. Driven by rexNvim updates pushed by nvim-mode-listen.lua
--- (rex do ~/.config/rex/nvim-mode-listen.lua --all), which calls the
--- rexNvimOnMode / rexNvimOnFocus / rexNvimOnGone hooks. Loaded by the
--- dotnix hammerspoon init.lua and by the listener's bootstrap.
---
--- Semantics (decided 2026-11-06):
--- - insert -> non-insert: when an input method (Squirrel, qingjian, ...) is
---   active, capture it per block and switch to this machine's ASCII layout,
---   which is discovered from the enabled keyboard layouts, never hardcoded.
---   Only while Rex is frontmost.
--- - non-insert -> insert: restore the captured source, but only when the
---   current source is still the layout we set (a manual switch in between
---   is respected).
--- - First insert with no capture yet, or an ASCII layout already active
---   when leaving insert: leave the input method untouched.
-
 local rexBundleID = "com.superlogical.rex"
 local debug = true
 
--- Pin the ASCII layout by source id if discovery must not be used.
 local asciiOverride = nil
 
-local savedSource = {}  -- block -> source id captured at last insert exit
-local forcedSource = {} -- block -> source id we set (nil = not ours)
-local prevMode = {}     -- block -> mode seen at the previous hook call
+local savedSource = {}
+local forcedSource = {}
+local prevMode = {}
 
 local function log(fmt, ...)
   if debug then print(string.format("[rex-nvim-im] " .. fmt, ...)) end
@@ -45,8 +27,6 @@ local function setSource(id)
   return ok
 end
 
--- Keyboard layouts use the com.apple.keylayout.* source-id prefix;
--- input methods (Squirrel, qingjian, Kotoeri, ...) use anything else.
 local function isLayout(id)
   return type(id) == "string" and id:find("^com%.apple%.keylayout%.") ~= nil
 end
@@ -62,7 +42,6 @@ end
 local function leavingInsert(block)
   local cur = currentSource()
   if isLayout(cur) then
-    -- English was already active; nothing to capture or force.
     savedSource[block] = nil
     forcedSource[block] = nil
     log("%s left insert with layout %s; untouched", block:sub(-12), tostring(cur))
@@ -120,9 +99,6 @@ function rexNvimOnGone(block)
   prevMode[block] = nil
 end
 
--- Supervisor: keep the rex do event listener alive as an hs.task, so no
--- launchd agent is needed; hs is this Mac's always-on process. Paths are
--- HOME-derived so the same file works for every user.
 local home = os.getenv("HOME") or ""
 local REX_BIN = home
   .. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/"
@@ -130,8 +106,6 @@ local REX_BIN = home
 local REX_SERVER = "unix://" .. home
   .. "/Library/Application%20Support/rex/server.sock"
 local LISTENER = home .. "/.config/rex/nvim-mode-listen.lua"
--- The hs IPC CLI installed by hs.ipc.cliInstall; the task env must name it
--- explicitly because hs itself runs with launchd's minimal PATH.
 local HS_IPC = "/opt/homebrew/bin/hs"
 
 rexNvimSup = { task = nil, retry = nil, stopped = false }

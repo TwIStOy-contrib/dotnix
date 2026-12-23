@@ -16,8 +16,6 @@ in {
         enable = true;
         config = {
           pager = "less -FR";
-          # bat natively picks between theme-dark/theme-light by querying the
-          # terminal's background color (OSC 11) on every invocation.
           theme = "auto";
           theme-dark = "catppuccin-mocha";
           theme-light = "catppuccin-latte";

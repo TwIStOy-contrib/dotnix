@@ -22,7 +22,6 @@
 
   toThemeName = t: lib.strings.concatStringsSep " " (builtins.map capitalize (lib.strings.splitString "-" t));
 
-  # ghostty natively follows the OS color scheme when given both a dark and a light theme
   theme = "dark:${toThemeName termCfg.theme.dark},light:${toThemeName termCfg.theme.light}";
 
   simpleSettings =
@@ -50,8 +49,6 @@
       background-blur = "20";
 
       window-title-font-family = "Maple Mono NF CN";
-
-      # custom-shader = "ghostty-shader-playground/public/shaders/cursor_frozen.glsl";
 
       auto-update-channel = "tip";
       cursor-click-to-move = "true";
@@ -112,17 +109,11 @@
     ++ (
       lib.attrsets.mapAttrsToList (key: value: toConfigItem "keybind" "${key}=${value}") keybindings
     )
-    # Route the RunCat icon font (family "icomoon") to its Private Use
-    # Area code points U+E900-U+E904 so the pi-runcat loading indicator
-    # animates in the terminal.
     ++ (
       lib.optional config.dotnix.fonts.runcat.enable {
         font-codepoint-map = "U+E900-U+E904=icomoon";
       }
     )
-    # Route sketchybar-app-font PUA codepoints to the font so its app icons
-    # render in the terminal. See kitty/default.nix for the rationale on why
-    # terminals cannot use the upstream ligature form.
     ++ (
       lib.optional config.dotnix.fonts.sketchybar-app-font.enable {
         font-codepoint-map = "${config.dotnix.fonts.sketchybar-app-font.puaRange}=sketchybar-app-font";
@@ -160,7 +151,6 @@ in {
             ]
           )
         );
-        # concat lines
         configContent = lib.concatStringsSep "\n" (
           builtins.foldl' (x: y: x ++ y) [] configLines
         );
@@ -173,7 +163,6 @@ in {
         };
         "ghostty/ghostty-shader-playground" = {
           source = pkgs.fetchFromGitHub {
-            # https://github.com/KroneCorylus/ghostty-shader-playground.git
             owner = "KroneCorylus";
             repo = "ghostty-shader-playground";
             rev = "7295ebf717f236f114912ec5de0d8ce91661448f";

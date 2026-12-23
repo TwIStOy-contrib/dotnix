@@ -7,11 +7,6 @@
 }: let
   cfg = config.dotnix.apps.socklink;
 
-  # socklink.sh is a single, self-contained POSIX sh script (MIT, zero
-  # runtime dependencies). Upstream is not a Nix flake, so we vendor it as a
-  # fixed-output derivation pinned to a known commit. Bump `rev` and `hash`
-  # together to upgrade.
-  #   https://github.com/mshroyer/socklink
   socklinkPkg = pkgs.stdenvNoCC.mkDerivation {
     pname = "socklink";
     version = "0.3.4";
@@ -43,13 +38,8 @@
     };
   };
 
-  # Absolute bin path embedded into the tmux hooks and the shell init.
   socklinkBin = "${socklinkPkg}/bin/socklink.sh";
 
-  # Verbatim equivalent of what `socklink.sh setup` writes to .tmux.conf
-  # (see setup_tmux_conf()), with the script path resolved to the Nix store.
-  # `programs.tmux.extraConfig` is types.lines, so this merges cleanly with
-  # dotnix.apps.tmux's own extraConfig without touching that module.
   tmuxHooks = ''
     # --- socklink: point SSH_AUTH_SOCK at the active tmux client ---
     if-shell -b '"${socklinkBin}" test-tmux-feature client-active-hook' {
@@ -60,10 +50,6 @@
     set-hook -ga session-created 'run-shell "\"${socklinkBin}\" -c session-created set-tmux-env"'
   '';
 
-  # Fish translation of the hook setup_bashrc()/setup_zshrc() emit. socklink's
-  # own setup only targets bash and zsh; the README instructs handling other
-  # shells manually. `status is-interactive` is the fish equivalent of bash's
-  # `[[ $- == *i* ]]` / zsh's `[[ -o interactive ]]`.
   fishHook = ''
     # --- socklink: bind SSH_AUTH_SOCK to the active tmux client ---
     if status is-interactive
@@ -101,8 +87,6 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    # Keep socklink.sh on PATH for manual use (e.g. `socklink.sh set-server-link`
-    # when debugging, per upstream's troubleshooting section).
     dotnix.hm.packages = [socklinkPkg];
 
     home-manager = lib.mkMerge [

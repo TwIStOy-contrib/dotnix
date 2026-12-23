@@ -122,8 +122,6 @@ in {
       file = "nix-secret-conf.age";
       owner = user.name;
     };
-    # Written to /etc/nix/netrc (see nix.settings.netrc-file) so client-side
-    # flake evaluation can authenticate against pkgs.superlogical.com.
     nix-netrc =
       (ageSecret {
         file = "nix-netrc.age";
@@ -175,16 +173,13 @@ in {
       owner = "root";
       mode = "600";
     };
-    # env-file format (MAGPIE_WEB_KEY=...) for oci-containers environmentFiles
     magpie-web-key = ageSecret {
       file = "magpie-web-key.age";
     };
-    # Main gateway key (magpie on poi) for clients calling the shared gateway
     magpie-main-key = ageSecret {
       file = "magpie-main-key.age";
       owner = user.name;
     };
-    # user key for the cloud OpenViking plan
     openviking-cloud-user-key = ageSecret {
       file = "openviking-cloud-user-key.age";
       owner = user.name;

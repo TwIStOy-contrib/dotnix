@@ -33,8 +33,6 @@ in {
           });
 
         signing = {
-          # darwin: sign with the main key held by 1Password;
-          # elsewhere: sign with the dedicated key decrypted by agenix
           key =
             if pkgs.stdenv.hostPlatform.isDarwin
             then "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG92SyvgOOe9pGPGHEY9VbDBWwqaRgm9tg1RJUxlfdCN"

@@ -3,20 +3,17 @@
   pkgs-unstable,
   ...
 }: {
-  # Extensions
   "extensions.ignoreRecommendations" = true;
   "extensions.experimental.affinity" = {
     "vscodevim.vim" = 1;
   };
 
-  # Workbench
   "workbench.colorTheme" = "Catppuccin Mocha";
   "workbench.iconTheme" = "catppuccin-perfect-mocha";
   "workbench.editor.highlightModifiedTabs" = true;
   "workbench.activityBar.location" = "top";
   "workbench.tree.renderIndentGuides" = "none";
 
-  # Editor
   "editor.fontSize" = 18;
   "editor.rulers" = [80];
   "editor.tabSize" = 2;
@@ -29,21 +26,17 @@
   "editor.formatOnSave" = false;
   "editor.guides.indentation" = false;
 
-  # Explorer
   "explorer.confirmDragAndDrop" = false;
   "explorer.autoReveal" = false;
   "explorer.confirmDelete" = false;
 
-  # Git
   "git.confirmSync" = false;
   "git.enableSmartCommit" = true;
   "git.openRepositoryInParentFolders" = "never";
   "merge-conflict.autoNavigateNextConflict.enabled" = true;
 
-  # xaver.clang-format
   "clang-format.executable" = "${pkgs-unstable.llvmPackages_20.clang-unwrapped}/bin/clang-format";
 
-  # llvm-vs-code-extensions.vscode-clangd
   "clangd.arguments" = [
     "--clang-tidy"
     "--background-index"
@@ -58,7 +51,6 @@
     "-j=20"
   ];
 
-  # rust-lang.rust-analyzer
   "rust-analyzer.inlayHints.parameterHints.enable" = false;
   "rust-analyzer.inlayHints.typeHints.enable" = false;
   "rust-analyzer.rustfmt.rangeFormatting.enable" = true;
@@ -72,11 +64,9 @@
     ".devenv"
   ];
 
-  # jnoortheen.nix-ide
   "nix.serverPath" = "${pkgs.nil}/bin/nil";
   "nix.enableLanguageServer" = true;
 
-  # github.copilot
   "github.copilot.enable" = {
     "*" = true;
     "plaintext" = true;
@@ -85,10 +75,8 @@
     "yaml" = false;
   };
 
-  # mkhl.direnv
   "direnv.restart.automatic" = true;
 
-  # vscodevim.vim
   "vim.hlSearch" = true;
   "vim.leader" = "<space>";
   "vim.handleKeys" = {
@@ -123,7 +111,6 @@
   "vim.visualModeKeyBindingsNonRecursive" = [];
   "vim.operatorPendingModeKeyBindingsNonRecursive" = [];
 
-  # Language Specific
   "[cpp]" = {
   };
   "[rust]" = {

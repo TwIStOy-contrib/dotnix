@@ -21,7 +21,6 @@ in {
       port = cfg.port;
     };
 
-    # Open the firewall for inbound et connections.
     networking.firewall.allowedTCPPorts = [cfg.port];
   };
 }

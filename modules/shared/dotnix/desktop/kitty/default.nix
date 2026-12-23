@@ -12,114 +12,6 @@
 
   inherit (font-utils) to-font-config map-nerd-icon-ranges;
 
-  # maple-config = to-font-config {
-  #   family = "MapleMono-NF-CN";
-  #   variants = [
-  #     "Bold"
-  #     "BoldItalic"
-  #     "ExtraBold"
-  #     "ExtraBoldItalic"
-  #     "ExtraLight"
-  #     "ExtraLightItalic"
-  #     "Italic"
-  #     "Light"
-  #     "LightItalic"
-  #     "Medium"
-  #     "MediumItalic"
-  #     "Regular"
-  #     "SemiBold"
-  #     "SemiBoldItalic"
-  #     "Thin"
-  #     "ThinItalic"
-  #   ];
-  #   features = "+ss01 +ss02";
-  # };
-  #
-  # monolisa-config = to-font-config {
-  #   family = "";
-  #   variants = [
-  #     "MonoLisa-Bold"
-  #     "MonoLisa-BoldItalic"
-  #     "MonoLisa-Regular"
-  #     "MonoLisa-RegularItalic"
-  #     "MonoLisaBlack-Regular"
-  #     "MonoLisaBlack-Italic"
-  #     "MonoLisaExtraBold-Regular"
-  #     "MonoLisaExtraBold-Italic"
-  #     "MonoLisaExtraLight-Regular"
-  #     "MonoLisaExtraLight-Italic"
-  #     "MonoLisaLight-Regular"
-  #     "MonoLisaLight-Italic"
-  #     "MonoLisaMedium-Regular"
-  #     "MonoLisaMedium-Italic"
-  #     "MonoLisaSemiBold-Regular"
-  #     "MonoLisaSemiBold-Italic"
-  #     "MonoLisaThin-Regular"
-  #     "MonoLisaThin-Italic"
-  #     "MonoLisaVariableRegular-Black"
-  #     "MonoLisaVariableRegular-Black"
-  #     "MonoLisaVariableItalic-Black"
-  #     "MonoLisaVariableItalic-Black"
-  #     "MonoLisaVariableRegular-Bold"
-  #     "MonoLisaVariableRegular-Bold"
-  #     "MonoLisaVariableItalic-Bold"
-  #     "MonoLisaVariableItalic-Bold"
-  #     "MonoLisaVariableRegular-ExtraBold"
-  #     "MonoLisaVariableRegular-ExtraBold"
-  #     "MonoLisaVariableItalic-ExtraBold"
-  #     "MonoLisaVariableItalic-ExtraBold"
-  #     "MonoLisaVariableRegular-ExtraLight"
-  #     "MonoLisaVariableRegular-ExtraLight"
-  #     "MonoLisaVariableItalic-ExtraLight"
-  #     "MonoLisaVariableItalic-ExtraLight"
-  #     "MonoLisaVariable-Italic"
-  #     "MonoLisaVariable-Italic"
-  #     "MonoLisaVariableRegular-Light"
-  #     "MonoLisaVariableRegular-Light"
-  #     "MonoLisaVariableItalic-Light"
-  #     "MonoLisaVariableItalic-Light"
-  #     "MonoLisaVariableRegular-Medium"
-  #     "MonoLisaVariableRegular-Medium"
-  #     "MonoLisaVariableItalic-Medium"
-  #     "MonoLisaVariableItalic-Medium"
-  #     "MonoLisaVariable-Regular"
-  #     "MonoLisaVariable-Regular"
-  #     "MonoLisaVariableRegular-SemiBold"
-  #     "MonoLisaVariableRegular-SemiBold"
-  #     "MonoLisaVariableItalic-SemiBold"
-  #     "MonoLisaVariableItalic-SemiBold"
-  #     "MonoLisaVariableRegular-Thin"
-  #     "MonoLisaVariableRegular-Thin"
-  #     "MonoLisaVariableItalic-Thin"
-  #     "MonoLisaVariableItalic-Thin"
-  #   ];
-  #   features = "-calt +ss01 +ss07 +ss09 +ss11 +ss16 +ss18";
-  #   extra-config = ''
-  #     modify_font cell_width 90%
-  #   '';
-  # };
-  #
-  # iosevka-normal-config = to-font-config {
-  #   family = "Iosevka";
-  #   variants = [
-  #     ""
-  #     "SemiBold"
-  #     "Bold"
-  #   ];
-  #   features = "+ss07 cv49=16 cv94=1 VXLA=2 VXLC=2 cv34=12 cv31=13";
-  # };
-  #
-  # iosevka-italic-config = to-font-config {
-  #   family = "Iosevka";
-  #   variants = [
-  #     "Italic"
-  #     "Oblique"
-  #     "Bold-Italic"
-  #     "Bold-Oblique"
-  #   ];
-  #   features = "+ss07 cv49=16 cv94=1 VXLA=2 VXLC=2 cv34=12 cv36=27 cv32=2 cv25=27 cv31=13";
-  # };
-
   capitalize = c:
     if c == ""
     then ""
@@ -137,8 +29,6 @@ in {
         enable = true;
         package = pkgs.kitty;
 
-        # Base theme, used as fallback when the OS reports no color-scheme
-        # preference. The *-theme.auto.conf files below override it.
         themeFile = toThemeFile termCfg.theme.dark;
         settings = {
           font_family = termCfg.font-family;
@@ -276,10 +166,7 @@ in {
         '';
       };
 
-      # session files
       xdg.configFile = {
-        # kitty >= 0.38 natively switches between these themes following the
-        # OS color scheme; their colors override all other color settings.
         "kitty/light-theme.auto.conf" = {
           text = "include ${pkgs.kitty-themes}/share/kitty-themes/themes/${toThemeFile termCfg.theme.light}.conf\n";
         };

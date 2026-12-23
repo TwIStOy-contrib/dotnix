@@ -57,10 +57,6 @@ class Relay:
         if remote is None:
             client.close()
             return
-        # Copy until either socket dies, then close both. :detach does not
-        # produce a local EOF through an et forward: nvim sends error_exit and
-        # half-closes, and the forward keeps the read side up. Neovide only
-        # reconnects after this socket actually closes.
         done = threading.Event()
         threading.Thread(
             target=self.copy, args=(client, remote, False, done), daemon=True
@@ -70,10 +66,6 @@ class Relay:
         remote.close()
 
     def copy(self, src, dst, scan, done):
-        # Forward each read unchanged. Neovide's reader already assembles a
-        # short read into a full msgpack value; rewriting the cuts makes it
-        # treat one read as a finished message and either panic or paint a
-        # broken grid. Restart scanning keeps its own buffer.
         pending = b""
         try:
             while not done.is_set():
@@ -111,14 +103,6 @@ class Relay:
         return None
 
     def note_restart(self, buf):
-        # redraw "restart" is ["restart", [<listen-addr>]], packed as
-        # fixstr "restart" immediately followed by a 1-element array whose
-        # element is the address. Scanning the raw bytes for either token
-        # matches ordinary grid text and makes Neovide drop the session.
-        #
-        # :detach sends ["error_exit", [0]] and then closes the UI channel.
-        # The close does not survive an et forward, so the relay has to drop
-        # the session itself once that event has been forwarded.
         detach = b"\xaaerror_exit\x91" in buf
         for packed in (b"\xa7restart\x91",):
             start = 0

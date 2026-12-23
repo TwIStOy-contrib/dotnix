@@ -36,7 +36,6 @@ in {
     };
 
     launchd.daemons.yabai-sa = {
-      # https://github.com/koekeishiya/yabai/issues/1287
       script = lib.mkForce ''
         echo "skip it"
       '';

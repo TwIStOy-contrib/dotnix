@@ -3,7 +3,6 @@
   pkgs,
   ...
 }: {
-  # Mirror modules/darwin/core.nix: allow unfree packages.
   nixpkgs.config.allowUnfree = true;
 
   programs.ssh = {
@@ -19,7 +18,6 @@
     curl
     aria2
 
-    # create a fhs environment by command `fhs`, so we can run non-nixos packages in nixos!
     (
       let
         base = pkgs.appimageTools.defaultFhsEnvArgs;

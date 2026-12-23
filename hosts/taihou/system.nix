@@ -1,7 +1,6 @@
 _: let
   hostname = "taihou";
 in {
-  # Bootloader.
   boot = {
     loader = {
       grub = {
@@ -17,7 +16,6 @@ in {
     networkmanager.enable = true;
   };
 
-  # Configure keymap in X11
   services.xserver.xkb = {
     layout = "us";
     variant = "";

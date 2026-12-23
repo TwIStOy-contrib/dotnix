@@ -1,0 +1,9 @@
+# tmux configuration
+
+catppuccin/tmux is pinned to v2.3.2 with `mkTmuxPlugin` rather than taken from nixpkgs, which may lag or still ship a pre-v2 snapshot. v2 is required for the `@catppuccin_flavor` and status-module API, and the version matches the one validated on the work machine.
+
+The theme is applied through `~/.config/tmux/apply-catppuccin.conf`, generated from `applyConf`, so the logic is identical on every machine. Switching a flavor needs more than re-running the plugin; the sequence mirrors catppuccin/tmux's `docs/tutorials/03-resetting-theme.md`: set the reset flag, run the generator, restore the customized window style, unset the `@catppuccin_*_color` options that the session and application status modules bake with `-ogqF` (without the unset they keep the stale palette even after `@thm_*` regenerate), run the generator again, then re-apply the message styles. `message-style` and `message-command-style` are set with `set -gF`, which resolves the `@thm_*` colours at set time, so `messageStyles` is re-applied at the end of `applyConf` and once more in `extraConfig`.
+
+`@applied_theme` records the flavor last applied so the `client-dark-theme` and `client-light-theme` hooks (tmux 3.6+ detects the terminal color scheme with mode 2031) can skip a redundant catppuccin reload. The plugin's `extraConfig` carries the pre-load options only: home-manager emits plugin `extraConfig`, then `run-shell <rtp>`, then `programs.tmux.extraConfig`, so status and message overrides belong in the latter. The default flavor set there (`mocha`) is overridden by those hooks once tmux detects the terminal color scheme.
+
+`secureSocket` is off. Home-manager's secure socket forces `TMUX_TMPDIR=$XDG_RUNTIME_DIR` through `home.sessionVariables`, which only fish picks up; bare SSH and bash sessions look for tmux on the default `/tmp/tmux-<uid>/default` socket and could not find sessions started from fish. Keeping the default socket keeps the two worlds joined.

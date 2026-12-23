@@ -6,23 +6,10 @@
 }: let
   cfg = config.dotnix.fonts.sketchybar-app-font;
 
-  # PUA range allocated for sketchybar-app-font icons. Must avoid any
-  # codepoint used by the primary terminal font (Maple Mono NF CN) so a
-  # `symbol_map` / `font-codepoint-map` routing this range here is never
-  # shadowed. We use Supplementary PUA-B (U+100000-U+10FFFD), which is
-  # completely unused by Maple Mono NF CN across all 16 style variants and
-  # can never collide with BMP nerd-font icons (U+E000-U+F8FF). kitty and
-  # ghostty both handle supplementary-plane PUA codepoints correctly.
-  pua-start = 1048576; # 0x100000
-  pua-end = 1114109; # 0x10FFFD
+  pua-start = 1048576;
+  pua-end = 1114109;
   pua-range-str = "U+${lib.toHexString pua-start}-U+${lib.toHexString pua-end}";
 
-  # Built from the TwIStOy fork of kvndrsslr/sketchybar-app-font, which adds
-  # custom icon ligatures (e.g. ":pi:") on top of upstream v2.0.62. The fork
-  # carries no release tags, so we pin to a commit.
-  #
-  # The fork's pnpm-workspace.yaml only declares lifecycle-script approvals.
-  # Strip it from this single-package build; fetchPnpmDeps disables scripts.
   rawSrc = pkgs.fetchFromGitHub {
     owner = "TwIStOy";
     repo = "sketchybar-app-font";

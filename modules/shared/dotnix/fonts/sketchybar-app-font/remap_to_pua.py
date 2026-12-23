@@ -53,13 +53,12 @@ def read_ligatures(font: TTFont) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
     seen: set[str] = set()
     for lookup in gsub.LookupList.Lookup:
-        if lookup.LookupType != 4:  # 4 == LigatureSubst
+        if lookup.LookupType != 4:
             continue
         for subtable in lookup.SubTable:
             for first_glyph, ligatures in subtable.ligatures.items():
                 for lig in ligatures:
                     name = lig.LigGlyph
-                    # Upstream glyph names look like ":pi:", ":safari:", etc.
                     icon = name.strip(":")
                     if icon and icon not in seen:
                         seen.add(icon)
@@ -113,12 +112,7 @@ def write_font(
     out: Path,
     glyph_width: int,
 ) -> None:
-    # Update EVERY cmap subtable that covers Unicode (the BMP-only format 4
-    # ones AND the full-Unicode format 12 ones). If we only patch one, the
-    # others shadow it: fontTools getBestCmap() and real text stacks prefer
-    # format 12, which would mask PUA codepoints added only to format 4.
     cmap_table = font["cmap"]
-    # Map icon -> glyph name via GSUB (re-read to preserve order independence).
     gsub = font["GSUB"].table
     icon_to_glyph: dict[str, str] = {}
     for lookup in gsub.LookupList.Lookup:
@@ -133,15 +127,8 @@ def write_font(
 
     patched_subtables = 0
     for st in cmap_table.tables:
-        # Only patch Unicode subtables (platform 0 or 3). Skip the legacy
-        # Macintosh (platform 1) subtable; it has no PUA glyphs anyway.
         if st.platformID not in (0, 3):
             continue
-        # format 4 / format 0 are 16-bit only and OverflowError on anything
-        # above U+FFFF. Only format 12 (segmented coverage) holds full-Unicode
-        # codepoints, so restrict PUA writes to format-12 subtables. If the
-        # target range is entirely within the BMP this also works because
-        # format-12 happily stores BMP codepoints too.
         if getattr(st, "format", None) != 12:
             continue
         for icon, cp in icon_to_cp.items():
@@ -160,15 +147,6 @@ def write_font(
             "one to store supplementary-plane codepoints"
         )
 
-    # Fix advance widths for the PUA glyphs. The source font comes from
-    # svgtofont configured for sketchybar (Cocoa text renderer): every icon
-    # glyph has advance ~1411 units, which is ~2.35x a normal monospace cell.
-    # Terminals size cells from the primary font's advance (e.g. Maple Mono NF
-    # CN uses 600 out of unitsPerEm=1000), so an icon at advance 1411 spills
-    # across cells and either renders off-center, clipped, or invisible.
-    # Rewriting each PUA glyph's advance to `glyph_width` (default 600, one
-    # cell) makes the icon fit. We keep the original LSB so the glyph stays
-    # at its drawn x offset within that cell.
     hmtx = font["hmtx"]
     for icon, cp in icon_to_cp.items():
         glyph = icon_to_glyph[icon]
@@ -203,7 +181,6 @@ def write_icon_map_sh(
     branch, multiple apps sharing an icon share a branch. The only change is
     the icon_result value: instead of ":pi:" we write the literal PUA char.
     """
-    # Group by icon to preserve upstream's combined-case-branch shape.
     by_icon: dict[str, list[str]] = {}
     for app, icon in mappings:
         by_icon.setdefault(icon, []).append(app)
@@ -223,8 +200,6 @@ def write_icon_map_sh(
         apps = " | ".join(by_icon[icon])
         cp = icon_to_cp[icon]
         lit = _cp_literal(cp)
-        # Double-quote the value: supplementary-plane chars are wide and the
-        # literal bytes must be a single shell token.
         lines.append(f"        {apps})")
         lines.append(f'            icon_result="{lit}"')
         lines.append("            ;;")
@@ -261,10 +236,6 @@ def write_icon_map_lua(
             continue
         cp = icon_to_cp[icon]
         lit = _cp_literal(cp)
-        # Lua keys are stripped of the surrounding double quotes the upstream
-        # mappings carry (those quotes exist for bash case-pattern syntax).
-        # [[...]] long-bracket key syntax keeps multi-word / non-ASCII names
-        # literal without extra escaping.
         key = app.strip().strip('"')
         lines.append(f'\t[ [[{key}]] ] = "{lit}",')
     lines.append("}")

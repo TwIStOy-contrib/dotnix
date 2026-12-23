@@ -10,7 +10,6 @@ def on_resize(boss, window, data=None):
     else:
         boss.cached_geometry = data
 
-    # try to show about 200 columns of text
     width = data["new_geometry"].right
 
     new_font_size = None

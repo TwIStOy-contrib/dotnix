@@ -23,7 +23,8 @@ just ci-<hostname>      # CI build check for specific host (no activation)
 just fmt                # Format all .nix files with alejandra
 just ci-fmt             # Check formatting (CI mode, no changes)
 just ci-eval            # Evaluate all flake outputs (checks for errors)
-just ci                 # Run both ci-fmt and ci-eval
+just ci-comments        # Reject new code comments
+just ci                 # Run ci-fmt, ci-comments and ci-eval
 ```
 
 ### Pre-commit Hooks
@@ -177,10 +178,10 @@ options.dotnix.apps.myApp = {
 
 ### Comments
 
-- Use `#` for single-line comments
-- Use `/* */` for multi-line comments
-- Comment complex logic and non-obvious configurations
-- Don't comment obvious code
+- Code comments are banned. `just ci-comments` (part of `just ci`) fails on any new comment and on a stale allowance in `scripts/comment-ratchet.baseline.json`
+- Put a decision or constraint the code cannot express in `docs/adr/` (`NNNN-slug.md`, one file per theme); put a hack that still needs a proper fix in `docs/hacks/`
+- Text inside Nix strings (embedded shell, fish, tmux, Lua or YAML) is content another program reads at runtime, not a comment
+- If a tool genuinely needs a directive, allow it in the baseline rather than weakening the check
 
 ## Key Patterns
 
@@ -244,8 +245,9 @@ Set in `hosts/<hostname>/default.nix`:
 3. Use auto-discovery (don't manually import in most cases)
 4. Run `just check` to validate
 5. Run `just fmt` to format
-6. Test with `just ci-<hostname>` for dry-run
-7. Deploy with `just <hostname>` or `just` for current host
+6. Write no code comments (see Comments)
+7. Test with `just ci-<hostname>` for dry-run
+8. Deploy with `just <hostname>` or `just` for current host
 
 ## Quick Reference
 
@@ -256,4 +258,5 @@ Set in `hosts/<hostname>/default.nix`:
 | Format all files | `just fmt` |
 | Build without activation | `just ci-<hostname>` |
 | Update dependencies | `just up` |
+| Reject new comments | `just ci-comments` |
 | Run all CI checks | `just ci` |

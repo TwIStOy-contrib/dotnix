@@ -1,0 +1,9 @@
+# Terminal color scheme follows TERM_THEME
+
+fish 4.x exposes the OS appearance as the read-only `$fish_terminal_color_theme`, populated only at the first prompt, so it cannot be read inline. `dotnix.apps.fish` mirrors it into `TERM_THEME` (`dark` or `light`) with an `--on-variable` handler, the same mechanism fish uses for its own syntax highlighting. The handler fires at the first prompt and again on every later change, so live OS appearance switches are followed; unset means dark.
+
+Tools without native dark/light support are driven from that variable by a handler of their own. difftastic gets `DFT_BACKGROUND`, which git-difftool inherits from the interactive shell it is launched from. lazygit's delta pager is a wrapper that runs delta with `--$TERM_THEME`, falling back to `--dark` when `TERM_THEME` is unset: `--detect-dark-light=auto` cannot query the terminal because delta's stdout is piped to lazygit, and `always` races with lazygit for tty input.
+
+starship has no native dark/light support (starship/starship#6991). `starship.toml` is the dark (mocha) variant and `starship-light.toml` the light one; a handler switches `STARSHIP_CONFIG` between them. Each catppuccin flavor TOML defines only its own `[palettes.catppuccin_<flavor>]` table, so `withFlavor` imports the requested flavor's TOML and selects that palette as the active one.
+
+Tools with native support are configured once. bat picks between `theme-dark` and `theme-light` by querying the terminal background color (OSC 11) on every invocation, so `theme = "auto"` is enough. kitty gets `light-theme.auto.conf` and `dark-theme.auto.conf`, which it switches between natively from 0.38 following the OS color scheme and which override all other color settings; the dark theme file is the fallback for when the OS reports no preference. ghostty follows the OS natively when given both a dark and a light theme (`dark:<theme>,light:<theme>`).

@@ -5,9 +5,6 @@
 }: let
   version = "0.5.3";
 
-  # The npm package is a thin Node wrapper; each @openviking/cli-<platform>
-  # tarball carries one statically linked `bin/ov`, so no Node runtime is
-  # needed at all.
   sources = {
     x86_64-linux = {
       platform = "linux-x64";

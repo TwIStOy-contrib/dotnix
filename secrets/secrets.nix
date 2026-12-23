@@ -4,13 +4,11 @@ let
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKR85V4/rPx5GRUUI5j+ssL/Mr2ynwMZuPi49yLU7NjJ"
   ];
 
-  # hosts
   poi = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIChh+2JjsSms14xR5l8y2zzyCI5ryzEzeuq9N8wsaEqK";
   yukikaze = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIY8aMFW3F68el/LQyZtONVuEMwJfejRvRdjLTps84f3";
   taihou = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG9GFpFscLGWnUTbnYb/Y5BrAXRNTxctjTHVVNvS/LfC";
   LCNDWWYVTFMFX = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHztICoKsGrGNfEmdfBBwrxd8KnxMKNfxiYy+5ZzAKll";
 
-  # collections
   desktops = [
     yukikaze
     LCNDWWYVTFMFX
@@ -20,7 +18,6 @@ let
     taihou
   ];
 
-  # helpers
   mkSecrets = list: list ++ user;
 in {
   "frp-server-auth.age".publicKeys = mkSecrets (homeServers ++ desktops);

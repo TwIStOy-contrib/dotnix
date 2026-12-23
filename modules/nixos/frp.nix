@@ -1,9 +1,3 @@
-# Vendored frp module (from TwIStOy/nur-packages, originally derived from
-# nixpkgs' services/networking/frp.nix). Kept locally because it adds a
-# `configFile` option: upstream only supports `settings`, which is rendered
-# into a world-readable store file, while `configFile` lets hosts point frpc
-# at an agenix-managed secret under /etc (server address + auth token must
-# not enter the store).
 {
   config,
   lib,
@@ -16,8 +10,6 @@
   isClient = cfg.role == "client";
   isServer = cfg.role == "server";
 in {
-  # Same `services.frp` namespace as the stock module plus one extra option,
-  # so the stock module must not be loaded alongside this one.
   disabledModules = ["services/networking/frp.nix"];
 
   options.services.frp = {
@@ -86,7 +78,6 @@ in {
             RestartSec = 15;
             ExecStart = "${cfg.package}/bin/${executableFile} --strict_config -c ${cfg.configFile}";
             DynamicUser = true;
-            # Hardening
             CapabilityBoundingSet = serviceCapability;
             AmbientCapabilities = serviceCapability;
             PrivateDevices = true;

@@ -14,12 +14,12 @@ in {
 
   config = lib.mkIf cfg.enable {
     dotnix.hm.packages = with pkgs-unstable; [
-      pyright # python language server
-      uv # fast python package installer
+      pyright
+      uv
 
       (python3.withPackages (ps:
         with ps; [
-          black # python formatter
+          black
 
           jupyter
           ipython

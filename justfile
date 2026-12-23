@@ -44,8 +44,6 @@ _macos_switch hostname details="no": _cleanup_rime_ls_build_prism_bin _cleanup_a
   @sudo -E ./result/sw/bin/darwin-rebuild switch --flake .#{{hostname}} {{ if details != "no" { "--show-trace" } else { "" } }}
 
 _nixos_switch hostname details="no": _cleanup_rime_ls_build_prism_bin _cleanup_atuin_config
-  # Evaluate and build as the invoking user so git+ssh inputs use its ssh config;
-  # only the activation is elevated.
   @nixos-rebuild switch --elevate sudo --flake .#{{hostname}}
 
 _cleanup_rime_ls_build_prism_bin:
@@ -68,7 +66,6 @@ commit:
   -@git commit -m '...'
 
 gc:
-  # garbage collect all unused nix store entries
   @sudo nix store gc --debug --extra-experimental-features nix-command
   @sudo nix-collect-garbage --delete-old
 
@@ -87,4 +84,7 @@ ci-eval:
 push-cache:
   @export CACHIX_AUTH_TOKEN="$(cat /run/agenix/cachix-auth-token)" && nix-store -qR ./result | cachix push twistoy
 
-ci: ci-fmt ci-eval
+ci-comments:
+  @python3 scripts/comment-ratchet.py
+
+ci: ci-fmt ci-comments ci-eval

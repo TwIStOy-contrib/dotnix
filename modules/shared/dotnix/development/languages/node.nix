@@ -18,7 +18,7 @@ in {
       pnpm
       typescript
       typescript-language-server
-      prettier # common code formatter
+      prettier
     ];
     home-manager =
       dotnix-utils.hm.hmConfig {

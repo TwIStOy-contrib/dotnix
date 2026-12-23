@@ -40,7 +40,6 @@ in {
       home = "/Users/${user.name}";
     };
 
-    # Same PEM as nix.settings.ssl-cert-file: Mozilla CA + Zscaler root (modules/darwin/zscaler-root-ca.pem).
     home-manager.users.${user.name}.home.sessionVariables = lib.mkIf cfg.enable {
       NIX_SSL_CERT_FILE = "${caBundle}";
       SSL_CERT_FILE = "${caBundle}";

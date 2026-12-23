@@ -57,8 +57,6 @@
           };
 
           settings = {
-            # Work around for `statix`,
-            # issue: https://github.com/cachix/pre-commit-hooks.nix/issues/288
             statix.ignore = [
               "hardware-configuration.nix"
               ".vim-template:*.nix"

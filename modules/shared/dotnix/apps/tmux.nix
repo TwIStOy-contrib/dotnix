@@ -7,9 +7,6 @@
 }: let
   cfg = config.dotnix.apps.tmux;
 
-  # Pin catppuccin/tmux v2.x for the modern @catppuccin_flavor / status-module API.
-  # nixpkgs may lag (or still ship a pre-v2 snapshot); keep this in sync with the
-  # version validated on the work machine (~/.config/tmux).
   tmux-catppuccin = pkgs-unstable.tmuxPlugins.mkTmuxPlugin {
     pluginName = "catppuccin";
     version = "2.3.2";
@@ -21,26 +18,14 @@
     };
   };
 
-  # The plugin's generator script, re-run by apply-catppuccin.conf to rebuild
-  # the @thm_* palette after a flavor change.
   catppuccinScript = "${tmux-catppuccin}/share/tmux-plugins/catppuccin/catppuccin.tmux";
 
-  # message-style uses set -gF, which bakes the resolved @thm_* colours at set
-  # time, so it must be re-applied whenever the flavor changes (both at initial
-  # config load and on each switch via apply-catppuccin.conf).
   msgStyleVal = "fg=#{@thm_teal},bg=#{@thm_mantle},align=left,width=100%,fill=#{@thm_mantle}";
   messageStyles = ''
     set -gF message-style "${msgStyleVal}"
     set -gF message-command-style "${msgStyleVal}"
   '';
 
-  # Apply the current @catppuccin_flavor. Sourced from a standalone file so the
-  # logic is identical to the work machine's apply-catppuccin.conf. Mirrors
-  # catppuccin/tmux docs/tutorials/03-resetting-theme.md: reset + run, restore
-  # the customized window style, unset status-module colors that bake palette
-  # via -ogqF (session/application modules), run again, then re-apply
-  # message-style. Without the set -Ug the status modules keep the stale baked
-  # palette even after @thm_* regenerate.
   applyConf = ''
     set -g @catppuccin_reset "true"
     run ${catppuccinScript}
@@ -57,8 +42,6 @@
     ${messageStyles}
   '';
 
-  # Set flavor, apply it via the standalone file, and record what we applied
-  # (so client-attached can skip redundant reloads).
   applyFlavor = flavor: ''
     set -g @catppuccin_flavor "${flavor}"
     source-file ~/.config/tmux/apply-catppuccin.conf
@@ -77,12 +60,6 @@ in {
         enable = true;
         package = pkgs-unstable.tmux;
 
-        # Bare SSH/bash sessions look up tmux on the default
-        # /tmp/tmux-<uid>/default socket. HM's secureSocket (on by default on
-        # Linux) forces TMUX_TMPDIR=$XDG_RUNTIME_DIR via
-        # home.sessionVariables, which only fish picks up -> the two worlds
-        # split and non-fish clients cannot find sessions started from fish.
-        # Keep the default socket.
         secureSocket = false;
 
         shell = "${pkgs-unstable.fish}/bin/fish";
@@ -93,15 +70,9 @@ in {
 
         baseIndex = 1;
 
-        # HM order: plugin.extraConfig → run-shell <rtp> → (later) programs.tmux.extraConfig.
-        # Pre-load options only here; status/message overrides belong in extraConfig below.
         plugins = [
           {
             plugin = tmux-catppuccin;
-            # Default flavor; the client-dark/light-theme hooks in extraConfig
-            # override it once tmux detects the terminal color scheme.
-            # @applied_theme tracks the last flavor we applied so the
-            # client-attached hook below can skip redundant catppuccin reloads.
             extraConfig = ''
               set -g @catppuccin_flavor "mocha"
               set -g @catppuccin_window_status_style "rounded"

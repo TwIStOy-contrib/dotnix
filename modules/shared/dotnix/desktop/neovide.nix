@@ -12,9 +12,7 @@
   genConfig = opts: settingsFormat.generate "config.toml" opts;
   neovideBin =
     if pkgs.stdenv.hostPlatform.isDarwin
-    then
-      # https://github.com/neovide/neovide/issues/915
-      "/Applications/Neovide.app/Contents/MacOS/neovide"
+    then "/Applications/Neovide.app/Contents/MacOS/neovide"
     else "neovide";
 in {
   options.dotnix.desktop.neovide = {
@@ -26,7 +24,6 @@ in {
       description = "neovide package from which channel";
     };
 
-    # Remove this option after https://github.com/NixOS/nixpkgs/issues/290611 is fixed
     skipPackage = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -102,19 +99,12 @@ in {
 
   config = lib.mkIf cfg.enable {
     dotnix.hm.packages = let
-      # Adding "--wsl" to the neovide command line is a HACK to make neovide use local clipboard instead of remote.
       mkNeovideWrapper = host:
         pkgs.writeShellScriptBin "neovide-${host}" ''
           #!/bin/bash
           ${neovideBin} --neovim-bin "$XDG_CONFIG_HOME/neovide/remote-hosts/${host}" $@ --wsl
         '';
 
-      # Remote hosts are reached through a persistent nvim --listen plus an et
-      # tunnel, instead of pretending ssh is a neovim binary. et reconnects the
-      # tunnel on its own, so a dropped link doesn't kill the remote server or
-      # force neovide to spawn a new nvim.
-      #
-      # "--wsl" is a HACK that makes neovide use the local clipboard.
       mkNeovideRelayWrapper = host:
         pkgs.writeShellScriptBin "neovide-${host}-relay" ''
           set -euo pipefail

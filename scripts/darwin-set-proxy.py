@@ -25,7 +25,6 @@ os.chmod(NIX_DAEMON_PLIST, 0o644)
 NIX_DAEMON_PLIST.write_bytes(plistlib.dumps(pl))
 os.chmod(NIX_DAEMON_PLIST, 0o444)
 
-# reload the plist
 for cmd in (
     f"launchctl unload {NIX_DAEMON_PLIST}",
     f"launchctl load {NIX_DAEMON_PLIST}",

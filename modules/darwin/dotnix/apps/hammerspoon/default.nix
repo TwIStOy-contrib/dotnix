@@ -47,7 +47,6 @@ in {
       ];
     };
 
-    # setup the Hammerspoon configuration
     home-manager = dotnix-utils.hm.hmConfig {
       home = {
         packages = lib.lists.optionals (with pkgs.stdenv; (isDarwin && (isAarch32 || isAarch64))) [
@@ -66,8 +65,6 @@ in {
             force = true;
           };
 
-          # Rex-provided hs scripts, dofile'd by init.lua via the
-          # dotnix.apps.rex options. Inert definitions on their own.
           "${homeDir}/.hammerspoon/rex-nvim-im.lua" = {
             source = ./rex-nvim-im.lua;
             force = true;

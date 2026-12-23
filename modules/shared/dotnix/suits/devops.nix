@@ -16,14 +16,13 @@ in {
     home-manager = dotnix-utils.hm.hmConfig {
       home.packages =
         (with pkgs; [
-          dive # explore layers in docker images
+          dive
           kubernetes-helm
           fluxcd
-          # ansible
         ])
         ++ (
           with pkgs-unstable; [
-            minikube # k8s
+            minikube
             kubectx
             kubelogin-oidc
             ncdu

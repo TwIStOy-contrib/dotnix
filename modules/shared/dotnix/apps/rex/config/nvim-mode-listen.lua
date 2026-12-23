@@ -1,46 +1,13 @@
--- nvim-mode-listen.lua: mirror each block's neovim mode and session focus
--- into hammerspoon memory. macOS client-side; run with `rex do` (os.getenv
--- and friends are required, so this cannot run as a client script, whose
--- sandbox has no os/io and no rex.exec).
---
--- Listens for the OSC 7501 records published by dotvim's config/rex.nix
--- (id = nvim/mode) and pushes them into the hs global:
---   rexNvim = {
---     blocks   = { [block_id] = {mode=, state=, updated_at=, pid=,
---                                session=, server=} },
---     last     = { block=, mode=, state=, updated_at= },
---     sessions = { [session_id] = {focused_block=, updated_at=} },
---     focused  = block_id of the most recently focused block,
---   }
--- Hooks (all optional, called via pcall from the pushed chunk):
---   rexNvimOnMode(block, mode)   after a block's entry is updated
---   rexNvimOnGone(block)         after a block's entry is removed
---   rexNvimOnFocus(block)        after rexNvim.focused changes
---
--- Usually started by the rexNvimSup supervisor in rex-nvim-im.lua (an
--- hs.task that restarts this script and passes HS_BIN). Manually:
---   rex do ~/.config/rex/nvim-mode-listen.lua --all
--- A second server's stream: rex -S <server> do <this> --all server=<label>
--- NOTE: with two instances, both write rexNvim.focused/sessions; namespace
--- per server before relying on them in a multi-server setup.
---
--- On startup the script reconciles: every session's view is read and every
--- block's program_status is pulled, so nvim instances already running are
--- seeded into hs. Fields interpolated into `hs -c` are validated against
--- [%w:._+-] as an injection guard; anything else is skipped and logged.
-
 local home = os.getenv("HOME")
 local hs_bin = os.getenv("HS_BIN") or "hs"
 local server = (rex.args or {}).server or "local"
 local RECORD_ID = "nvim/mode"
 
-local known = {}   -- blocks we have pushed state for
-local focused = nil -- block_id rexNvim.focused last showed
+local known = {}
+local focused = nil
 
 local INIT = "rexNvim=rexNvim or {blocks={},last={},sessions={}};"
   .. "local r=rexNvim;r.sessions=r.sessions or {};"
-  -- Bootstrap the hs-side consumer once per hs lifetime; the hammerspoon
-  -- init.lua also dofiles it, so this only heals a missed reload.
   .. "if rexNvimOnMode==nil then "
   .. "pcall(dofile,'" .. home .. "/.hammerspoon/rex-nvim-im.lua') end"
 
@@ -117,8 +84,6 @@ local function push_focus(block, session)
   end
 end
 
--- Recompute the focused block of a session's active window and push it
--- when it changed. Accepts a view already fetched (reconcile reuses it).
 local function recompute_focus(sid, view)
   view = view or rex.session.view{ session_id = sid }
   if view == nil then return end
@@ -134,15 +99,10 @@ local function recompute_focus(sid, view)
   end
 end
 
--- Seed hs with what is already alive: focus of each session's active
--- window plus every block's live nvim/mode record.
 local function reconcile()
   local l = rex.call("session.list")
   local count = 0
   local sessions = (l or {}).sessions or {}
-  -- session.view from the script's top level needs the stream attached to a
-  -- session. Attaching to any one unlocks views of every session and does
-  -- not narrow the --all event hearing (both verified live).
   if sessions[1] ~= nil then
     local _, err = rex.session.attach{session_id = sessions[1].session_id}
     if err ~= nil then
@@ -189,7 +149,6 @@ rex.on("terminal.program_status_removed", function(ctx, ev)
   end
 end)
 
--- A pane closed with nvim killed outright never sends its clear report.
 rex.on("block_closed", function(ctx, ev)
   local block = ev.block_id or ctx.block_id
   if known[block] then drop(block) end
@@ -204,9 +163,6 @@ rex.on("session_view_changed", function(ctx, _)
   recompute_focus(ctx.session_id)
 end)
 
--- Wait for the hs IPC channel before reconciling: the supervisor starts
--- this script from the hammerspoon init.lua, which races hs's own reload
--- (early `hs -c` calls hit an invalidated message port).
 local tries = 0
 while not hs_eval("rexNvim=rexNvim or {blocks={},last={},sessions={}}")
   and tries < 5 do

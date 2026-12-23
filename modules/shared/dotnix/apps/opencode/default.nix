@@ -45,7 +45,6 @@
     theme = "catppuccin";
   };
 
-  # fetch claude skills repo
   claudeSkills = pkgs.fetchFromGitHub {
     owner = "anthropics";
     repo = "skills";
@@ -64,7 +63,6 @@ in {
       opencode
     ];
 
-    # setup opencode configs
     home-manager = dotnix-utils.hm.hmConfig {
       xdg.configFile."opencode/opencode.json" = {
         text = builtins.toJSON opencodeConfig;

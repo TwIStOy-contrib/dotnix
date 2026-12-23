@@ -32,7 +32,6 @@ printf 'Syncing Rex config to %s\n' "$host"
 ssh "$host" 'mkdir -p "$HOME/.config/rex/actions" "$HOME/.hammerspoon"'
 tar -C "$config_dir" -cf - "${files[@]}" |
   ssh "$host" 'tar -C "$HOME/.config/rex" -xf -'
-# focus-font-fit.lua is an hs-side script and lives in ~/.hammerspoon/.
 tar -C "$hs_dir" -cf - focus-font-fit.lua |
   ssh "$host" 'tar -C "$HOME/.hammerspoon" -xf -'
 ssh "$host" bash -s <<'EOF'

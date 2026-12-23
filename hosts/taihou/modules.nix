@@ -1,7 +1,4 @@
 _: let
-  # The standard two-window layout the old per-file smug YAML configs used:
-  # an agent pane plus a selected editor window. `pi` and `ne` resolve from
-  # the user profile PATH inside tmux panes.
   devSession = root: {
     inherit root;
     windows = [
@@ -52,8 +49,6 @@ in {
     };
 
     apps.htw.daemon = {
-      # Central agent-sessions daemon: accept producers from the LAN and the
-      # tailnet (loopback is always allowed). Port stays htw's default 7482.
       bind = "0.0.0.0";
       allow = [
         "192.168.50.0/24"
@@ -69,11 +64,7 @@ in {
     apps.ollama = {
       enable = false;
     };
-    # ssh agent socket manager for tmux (keeps SSH_AUTH_SOCK pointed at the
-    # active tmux client across multiple simultaneous SSH/ET connections).
     apps.socklink.enable = true;
-    # fish is the interactive shell everywhere (tmux panes, terminals);
-    # make it the login shell too so ssh/ET/rex land directly in it.
     apps.fish.loginShell = true;
     services.github-runner = {
       enable = false;

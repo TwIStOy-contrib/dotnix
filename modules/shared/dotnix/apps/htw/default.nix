@@ -20,8 +20,6 @@
 
   tomlFormat = pkgs.formats.toml {};
 
-  # htw's loader treats an absent key like an unset one, but the TOML
-  # generator cannot serialize null; drop nulls instead of failing the build.
   dropNulls = value:
     if lib.isAttrs value
     then lib.filterAttrs (_: v: v != null) (lib.mapAttrs (_: dropNulls) value)
@@ -29,8 +27,6 @@
     then map dropNulls value
     else value;
 
-  # The [daemon] table is only emitted when it deviates from htw's defaults
-  # (port 7482, bind 127.0.0.1, loopback-only allowlist).
   daemonConfigured =
     cfg.daemon.port
     != null

@@ -15,10 +15,6 @@
   boringPkg = pkgs-unstable.boring;
   boringExe = lib.getExe cfg.package;
 
-  # boring resolves its config from $BORING_CONFIG, falling back to
-  # ~/.boring.toml on macOS and $XDG_CONFIG_HOME/boring/.boring.toml on
-  # Linux. Pin the path explicitly so launchd/systemd services and
-  # interactive shells always agree on the same file.
   configFile = "${homeDir}/.config/boring/.boring.toml";
 
   tunnelType = lib.types.submodule {
@@ -94,16 +90,6 @@
     };
   hasConfig = cfg.tunnels != [];
 
-  # Supervised main process for launchd/systemd: takes over the socket
-  # from any stray daemon (spawned by a manual `boring open` or leaked from
-  # a previous session), runs the daemon in the background, opens all
-  # tunnels once the socket accepts connections, then waits on the daemon
-  # so the service manager restarts the whole setup when the daemon dies.
-  #
-  # `open --all` exits non-zero if any tunnel fails (e.g. network not up
-  # yet right after login) and treats already-open tunnels as success, so
-  # retrying is idempotent. BORING_NO_SPAWN stops the client from spawning
-  # its own unsupervised daemon when the supervised one is still starting.
   daemonSupervised = pkgs.writeShellApplication {
     name = "boring-daemon-supervised";
     runtimeInputs = [pkgs.coreutils] ++ lib.optionals (!isDarwin) [pkgs.procps];
@@ -201,8 +187,6 @@ in {
 
     (lib.mkIf (cfg.autoStart && hasConfig) (lib.mkMerge [
       (lib.optionalAttrs (!isDarwin) {
-        # Start the user systemd manager at boot so tunnels come up without
-        # an active login session.
         users.users.${user.name}.linger = true;
       })
 
@@ -227,7 +211,6 @@ in {
                 Label = "com.dotnix.boring";
                 ProgramArguments = [(lib.getExe daemonSupervised)];
                 RunAtLoad = true;
-                # Restart on crash, but stay down after a clean (deliberate) exit.
                 KeepAlive.SuccessfulExit = false;
                 StandardOutPath = "${homeDir}/Library/Logs/boring.stdout.log";
                 StandardErrorPath = "${homeDir}/Library/Logs/boring.stderr.log";

@@ -10,32 +10,18 @@
   cfg = config.dotnix.apps.fish;
   isLinux = !pkgs.stdenv.hostPlatform.isDarwin;
 
-  # The single fish derivation used by every consumer in this module and
-  # elsewhere (tmux's default-shell references pkgs-unstable.fish too), so
-  # the login shell, the home-manager package and tmux panes all resolve to
-  # the same store path.
   fishPkg = pkgs-unstable.fish;
 
-  # Proxy helpers are NixOS-only: they point at the local mihomo mixed-port
-  # which only runs on the NixOS hosts. Darwin shells have no local proxy, so
-  # registering these commands there (or even the option) would be misleading.
-  # Keep all proxyUrl-dependent logic inside this binding so it never evaluates
-  # on darwin where `cfg.proxyUrl` does not exist.
   proxyHelpers = let
-    # Extract the bare host (no scheme/port) from the proxy URL so it can be
-    # added to no_proxy — the proxy itself must never be asked to reach itself.
     proxyHost =
       builtins.head
       (builtins.match "^[a-zA-Z]+://([^:/]+)(:[0-9]+)?/?" cfg.proxyUrl);
-    # Build a de-duplicated no_proxy list. localhost/loopback are always
-    # direct; add the proxy host only if it isn't already one of them.
     noProxyList = let
       base = ["localhost" "127.0.0.1" "::1"];
       isLocal = builtins.elem proxyHost base;
       extra = lib.optional (!isLocal) proxyHost;
     in
       lib.concatStringsSep "," (base ++ extra);
-    # Shared env vars handed to `env` for one-shot commands.
     proxyEnv = {
       http_proxy = cfg.proxyUrl;
       https_proxy = cfg.proxyUrl;
@@ -46,12 +32,10 @@
       no_proxy = noProxyList;
       NO_PROXY = noProxyList;
     };
-    # Render an attrset of VAR=VAL pairs as `env` arguments (VAL shell-quoted).
     envArgs = vars:
       lib.concatStringsSep " "
       (lib.mapAttrsToList (n: v: "${n}=${lib.escapeShellArg v}") vars);
   in {
-    # The proxyUrl option itself.
     option = {
       proxyUrl = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
@@ -66,11 +50,9 @@
       };
     };
 
-    # The fish functions block, guarded so an empty proxyUrl registers nothing.
     functions =
       {}
       // lib.optionalAttrs (cfg.proxyUrl != null) {
-        # One-shot: route just the next command through the proxy.
         with-proxy = ''
           if test (count $argv) -eq 0
               echo "usage: with-proxy COMMAND..." >&2
@@ -78,8 +60,6 @@
           end
           env ${envArgs proxyEnv} $argv
         '';
-        # One-shot: force the next command to bypass the proxy even if
-        # the shell has proxy-on active.
         with-direct = ''
           if test (count $argv) -eq 0
               echo "usage: with-direct COMMAND..." >&2
@@ -90,8 +70,6 @@
               no_proxy="*" NO_PROXY="*" \
               $argv
         '';
-        # Persistent: route every following command in this shell through
-        # the proxy until `proxy-off`.
         proxy-on = ''
           set -gx http_proxy ${lib.escapeShellArg cfg.proxyUrl}
           set -gx https_proxy ${lib.escapeShellArg cfg.proxyUrl}
@@ -126,9 +104,6 @@ in {
     // (lib.optionalAttrs isLinux
       (proxyHelpers.option
         // {
-          # Implemented in modules/nixos/dotnix/apps/fish.nix (NixOS platform
-          # layer): programs.fish.* differs from nix-darwin's vendored fish
-          # module, so the config block must not exist in shared modules.
           loginShell = lib.mkEnableOption "fish as the account's login shell (NixOS only)";
         }));
 
@@ -138,13 +113,6 @@ in {
         programs.fish = {
           enable = true;
           package = fishPkg;
-          # pkgs-unstable.fish is 4.x (the Rust rewrite), which dropped
-          # share/fish/tools/create_manpage_completions.py entirely. Home-manager's
-          # default generateCompletions builds a `<pkg>-fish-completions` derivation
-          # per home.packages entry that invokes that script, so it fails for every
-          # package (e.g. bat). Disable it: fish 4.x has no manpage->completion
-          # generator, and packages that want fish completions ship them natively
-          # under share/fish/vendor_completions.d/, which fish auto-loads.
           generateCompletions = false;
           interactiveShellInit = lib.mkMerge [
             (lib.mkOrder 700 ''

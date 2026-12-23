@@ -12,7 +12,6 @@ in rec {
 
   hm = import ./hm.nix {inherit inputs dotnix-constants;};
 
-  # shortcuts
   enabled = {
     enable = true;
   };

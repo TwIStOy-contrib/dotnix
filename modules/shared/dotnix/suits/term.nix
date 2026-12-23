@@ -36,13 +36,11 @@ in {
           fastfetch
           xdg-utils
 
-          # decompress
           zip
           xz
           unzip
           p7zip
 
-          # common tools
           delta
           (ripgrep.override {withPCRE2 = true;})
           hyperfine
@@ -63,10 +61,6 @@ in {
           xclip
           fswatch
         ];
-        # nixos-26.11 ffmpeg-full -> whisper-cpp -> llama-cpp 1.0.0 fails
-        # test-quant-type-selection on darwin (stale Qwen3.6-27B snapshot:
-        # MXFP4_MOE listed 498, matched 306). nixos-unstable-small ships
-        # llama-cpp 1.1.0 with that snapshot regenerated.
         unstablePkgs = with pkgs-unstable; [
           curl
           grpcurl

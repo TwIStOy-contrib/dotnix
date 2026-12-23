@@ -1,16 +1,3 @@
-# Rex (https://superlogical.com/rex) GUI preferences, written to the
-# com.superlogical.rex UserDefaults domain, GUI shortcut overrides in
-# Application Support, plus the init.lua for the app's local bundled
-# server (run-mode=bundled, socket in
-# ~/Library/Application Support/rex/server.sock).
-#
-# The app itself is installed manually (Rex Beta.app, no homebrew cask).
-#
-# App-owned keys must NOT be declared, or activation fights the app:
-# RexSync.servers, Workspace.lastFocusedSession, Workspace.programActivitySeen,
-# rex.local-server.cached-route.v1, rex.sync.hosts-migrated.v1,
-# Workspace.tabIconCount, rex.server.* (local bundled-server state),
-# NSWindow Frame*, NSStatusItem*, Onboarding.*, SU* (Sparkle updater).
 {
   config,
   lib,
@@ -24,14 +11,10 @@
   inherit (dotnix-constants) user;
   homeDir = config.users.users."${user.name}".home;
   rexAppSupportDir = "Library/Application Support/com.superlogical.rex";
-  # Absolute paths for Rex-launched commands, because the bundled server's
-  # PATH may lack the HM profile.
   hmProfileBin = "/etc/profiles/per-user/${user.name}/bin";
   hmConfigDir = "${homeDir}/.config";
   hsConfigDir = "${homeDir}/.hammerspoon";
   rexFiles = config.dotnix.rex.files;
-  # The app-bundled CLI (Versions/Current is an app-maintained symlink);
-  # darwin has no HM-profile rex.
   rexBin = "${homeDir}/${rexAppSupportDir}/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex";
   rexServer = "unix://${homeDir}/Library/Application%20Support/rex/server.sock";
 in {
@@ -120,11 +103,6 @@ in {
           })
         '';
       })
-      # The input-method switcher loads its module and starts rexNvimSup, the
-      # hs.task supervisor that keeps `rex do nvim-mode-listen.lua --all`
-      # running (restarting it on exit while the Rex app is up). Both hs-side
-      # scripts are installed under ~/.hammerspoon/ by the hammerspoon
-      # module.
       (lib.mkIf cfg.nvimImSwitch {
         enable = true;
         extraConfig = ''
@@ -141,9 +119,6 @@ in {
       (pkgs.writeShellScriptBin "rex-sync" (builtins.readFile ./scripts/rex-sync.sh))
     ];
 
-    # Font family/size follow dotnix.desktop.terminal so Rex stays in sync
-    # with ghostty/kitty/neovide. The family string must match the installed
-    # font's family name exactly (modules/darwin/font.nix installs it).
     system.defaults.CustomUserPreferences."com.superlogical.rex" =
       {
         "Workspace.terminalFontName" = terminal.font-family;
@@ -169,14 +144,8 @@ in {
       }
       // cfg.extra-settings;
 
-    # init.lua + helper scripts for the local bundled server (read from
-    # ~/.config/rex/; the app sets REX_SERVER to the local socket). Same
-    # shared files as taihou's system server, so local sessions get the
-    # same actions and bindings. Apply after activation with
-    # `rex config check && rex config reload`.
     home-manager = dotnix-utils.hm.hmConfig {
       home.file."${rexAppSupportDir}/Shortcuts/shortcuts.json" = {
-        # Replace the GUI-written file when first adopting it into Nix.
         force = true;
         text = builtins.toJSON {
           version = 1;
@@ -209,8 +178,6 @@ in {
       xdg.configFile."rex/actions/swap_next_pane.lua".text = rexFiles."actions/swap_next_pane.lua";
       xdg.configFile."rex/font-fit.lua".text = rexFiles."font-fit.lua";
       xdg.configFile."rex/display-info.js".text = rexFiles."display-info.js";
-      # First adoption replaces the hand-run scripts from before the
-      # pipeline was managed by dotnix.
       xdg.configFile."rex/nvim-mode-listen.lua" = {
         text = rexFiles."nvim-mode-listen.lua";
         force = true;

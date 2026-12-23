@@ -8,7 +8,6 @@
 }: let
   cfg = config.dotnix.services.mihomo;
 
-  # Resolve mihomo and its web UI from the same unstable package set.
   nixos-unstable = inputs.nixpkgs-unstable;
 in {
   options.dotnix.services.mihomo = {
@@ -65,8 +64,6 @@ in {
     services.mihomo = {
       enable = true;
       inherit (cfg) tunMode processesInfo;
-      # The config (subscription url/token + web UI secret) lives in the
-      # `mihomo-config` agenix secret and is never placed in the nix store.
       configFile = config.age.secrets."mihomo-config".path;
       package = lib.mkDefault nixos-unstable.legacyPackages.${pkgs-unstable.stdenv.hostPlatform.system}.mihomo;
       webui = lib.mkDefault nixos-unstable.legacyPackages.${pkgs-unstable.stdenv.hostPlatform.system}.metacubexd;
@@ -74,13 +71,6 @@ in {
 
     networking.firewall.allowedTCPPorts = [cfg.controllerPort];
 
-    # `services.mihomo` hands the secret to the daemon through systemd's
-    # `LoadCredential`, which snapshots the file when the unit starts. The
-    # unit's `configFile` is the constant `/run/agenix/mihomo-config` path, so
-    # re-encrypting the secret changes nothing systemd can see and the daemon
-    # keeps serving the config it read at its (possibly much older) start time.
-    # Compare the credential the daemon actually loaded against the freshly
-    # decrypted secret and restart it only when the bytes differ.
     system.activationScripts.mihomo-config-change = lib.mkIf cfg.restartOnConfigChange {
       deps = ["agenix"];
       text = ''

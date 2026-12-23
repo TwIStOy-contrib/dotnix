@@ -1,6 +1,5 @@
 {pkgs, ...}: {
   programs.git = {
-    # Route git http(s) traffic through the local mihomo mixed port.
     settings = {
       http.proxy = "http://127.0.0.1:7893";
       https.proxy = "http://127.0.0.1:7893";
@@ -8,7 +7,6 @@
   };
 
   programs.ssh = {
-    # Route GitHub SSH through the local mihomo mixed port.
     settings = {
       "github.com".ProxyCommand = "${pkgs.netcat}/bin/nc -X 5 -x 127.0.0.1:7893 %h %p";
       "poi.local" = {

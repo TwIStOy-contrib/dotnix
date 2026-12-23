@@ -12,8 +12,6 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    # sketchybar-app-font ligature symbol font (TwIStOy fork). Desktop-only:
-    # the font is only consumed by sketchybar on graphical hosts.
     dotnix.fonts.sketchybar-app-font.enable = true;
 
     dotnix.desktop = {
@@ -56,8 +54,6 @@ in {
         extraSettings = {
           font = {
             normal = {family = "Maple Mono NF CN";};
-            # bold = "MonaspiceKr Nerd Font Mono";
-            # bold_italic = "MonaspiceKr Nerd Font Mono";
             features."Maple Mono NF CN" = [
               "+ss01"
               "+ss02"

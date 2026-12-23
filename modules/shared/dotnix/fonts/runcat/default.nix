@@ -10,7 +10,6 @@
     pname = "runcat";
     version = "1.0.0";
     src = ./assets/runcat.ttf;
-    # Don't let stdenv try to unpack a .ttf as an archive.
     dontUnpack = true;
 
     installPhase = ''

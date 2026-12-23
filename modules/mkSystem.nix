@@ -52,8 +52,6 @@ in
         })
       ];
     };
-    # Use neovim packages from the overlay's own pinned nixpkgs
-    # to avoid compatibility issues with nixpkgs-unstable
     neovim-pkgs =
       builtins.mapAttrs
       (_: pkg:
@@ -66,9 +64,6 @@ in
           })
         else pkg)
       inputs.neovim-nightly-overlay.packages.${system};
-    # Plugins have to be wrapped against the same luajit as the nightly neovim,
-    # otherwise home-manager's plugin environment fails with two conflicting
-    # `bin/lua` paths once nixpkgs-unstable bumps luajit ahead of the overlay pin.
     neovim-nightly-pkgs = import inputs.neovim-nightly-overlay.inputs.nixpkgs {
       inherit system;
       config.allowUnfree = true;
@@ -79,15 +74,11 @@ in
       then nix-darwin.lib.darwinSystem
       else nixpkgs.lib.nixosSystem;
     platModules = buildPlatformModules system;
-    # re-export selected environment constants to modules.
     dotnix-constants = dotnixConstants.varsFor env;
-    # llm-agents
     llm-agents = inputs.llm-agents.packages.${system};
     dotnix-utils = buildDotnixUtils {
       inherit inputs dotnix-constants;
     };
-    # The dotvim editor package (`meta.mainProgram` = `ne`). Surfaced to modules via
-    # specialArgs so e.g. yazi / neovide can launch it directly.
     dotvim-ne = inputs.dotvim.packages.${system}.default;
     dotnix-pkgs = buildDotnixPkgs {
       inherit pkgs-unstable llm-agents dotvim-ne;
@@ -97,24 +88,15 @@ in
       modules,
       home-modules,
     }: let
-      # inject the specialArgs into all modules and home-manager modules
       specialArgs = {
         inherit dotnix-constants dotnix-utils dotnix-pkgs dotvim-ne;
-        # unstable channel
         inherit pkgs-unstable;
-        # neovim packages from nightly overlay
         inherit neovim-pkgs neovim-nightly-pkgs;
-        # llm-agents
         inherit llm-agents;
-        # my nur channel (rime-ls only: nixpkgs rime-ls lacks aarch64-darwin)
         inherit (inputs) nur-hawtian;
-        # private secret store (non-flake)
         inherit (inputs) secrets-hawtian;
-        # self!
         inherit self;
-        # inject `inputs`
         inherit inputs;
-        # inject darwin check
         inherit isDarwin;
       };
     in

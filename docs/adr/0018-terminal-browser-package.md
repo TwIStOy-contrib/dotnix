@@ -1,0 +1,9 @@
+# terminal-browser package
+
+terminal-browser (https://github.com/zenbu-labs/terminal-browser) ships as a closed-source bundle: an Ubuntu-built Electron runtime (`electron/pixel`), the CLI (`cli/dist/main.js`), the agent-browser helper and the React UI (`browser/dist`). Its launcher resolves everything from its own location, so the tarball layout has to stay intact and the Electron binary cannot be swapped for nixpkgs'. Upstream publishes no release feed; version, asset names and sha256s are all taken from the `PLATFORMS` table at the top of https://terminal-browser.sh/install.
+
+The bundle runs unpatched inside `buildFHSEnv` (`modules/nixos/dotnix/apps/terminal-browser/package.nix`). Chromium's sandbox and the dlopen'd GL, vulkan and libsecret loaders expect an FHS root, which `autoPatchelf` plus `LD_LIBRARY_PATH` would not give them. The library list comes from the `NEEDED` entries of `electron/pixel` plus the libraries Chromium dlopens (libGL and libEGL, libnotify, libpulse, libsecret, wayland).
+
+`dontFixup = true`: strip and patchShebangs would rewrite a closed-source bundle whose scripts are executed verbatim, and nothing needs patching inside the FHS root. `runScript` is the bundle's own launcher, which sets `TERMINAL_BROWSER_DIST_ROOT` and `ELECTRON_RUN_AS_NODE` and re-execs `electron/pixel` as node. `dieWithParent = false`: a single browser daemon serves every pane in a terminal tab and outlives the command that spawned it, and bwrap's default `--die-with-parent` would tear the sandbox and the daemon down with that first shell.
+
+The package is marked unfree with `binaryNativeCode` provenance: closed source, redistributed as a prebuilt bundle only. The bundle lives read-only in the store, so `terminal-browser upgrade` cannot work; bump the version and hashes in `package.nix` instead.

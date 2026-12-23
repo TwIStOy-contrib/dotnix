@@ -1,4 +1,3 @@
-# Shared configurations for terminal emulators, such as font settings and color schemes.
 {
   config,
   lib,

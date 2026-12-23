@@ -38,8 +38,6 @@ in {
         "todoist"
       ];
 
-      # htw agent-sessions daemon: systemd user service on NixOS,
-      # launchd agent on macOS (see modules/shared/dotnix/services/htw.nix).
       services.htw = enabled;
 
       development = {
@@ -62,13 +60,10 @@ in {
         (with pkgs; [
           rsync
           man-pages
-          # angrr is only packaged in stable nixpkgs, not in pkgs-unstable.
           angrr
         ])
         ++ (with pkgs-unstable; [
           net-tools
-          # ships 7.0.0 with the C++20 patches (nixpkgs PR #569401),
-          # which made the old master pin unnecessary
           eternal-terminal
         ])
         ++ (with inputs.dotvim.packages.${pkgs.stdenv.hostPlatform.system}; [

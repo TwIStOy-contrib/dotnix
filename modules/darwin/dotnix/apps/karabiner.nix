@@ -16,7 +16,6 @@
           is_game_pad = false;
           is_keyboard = false;
           is_pointing_device = true;
-          # Logi M650 L
           product_id = 45098;
           vendor_id = 1133;
         };
@@ -28,7 +27,6 @@
           is_game_pad = false;
           is_keyboard = false;
           is_pointing_device = true;
-          # Logi M650 L
           product_id = 50504;
           vendor_id = 1133;
         };
@@ -41,7 +39,6 @@
           is_game_pad = false;
           is_keyboard = false;
           is_pointing_device = true;
-          # Logi M650 L
           product_id = 45108;
           vendor_id = 1133;
         };
@@ -55,7 +52,6 @@
           is_game_pad = false;
           is_keyboard = true;
           is_pointing_device = false;
-          # iqunix zone x75
           product_id = 20754;
           vendor_id = 12815;
         };
@@ -85,7 +81,6 @@
       }
       {
         identifiers = {
-          # keydous nj80 pro
           product_id = 20517;
           vendor_id = 12625;
           is_keyboard = true;

@@ -5,14 +5,12 @@ rex.action{
   title = "Open Pi Agent in Right Split",
   run   = function(ctx, args)
     local split, err = rex.session.new_split{
-      direction = "horizontal", -- left-right axis
-      side      = "after",      -- new pane to the right
+      direction = "horizontal",
+      side      = "after",
       focus     = true,
       layout    = rex.layout.block{
         flavor  = shell,
         options = {
-          -- Let the login shell resolve fish and pi on the machine running
-          -- the terminal, instead of embedding another machine's paths.
           command = { "fish", "-l", "-c", "exec pi" },
         },
       },

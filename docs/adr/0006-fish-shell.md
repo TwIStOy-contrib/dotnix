@@ -1,0 +1,11 @@
+# fish shell
+
+Every consumer uses the same derivation, `pkgs-unstable.fish`: the home-manager package, the account's login shell and tmux's shell. The binding lives in the shared module and in the NixOS module (`fishPkg` in both) and must stay in sync so they all resolve to one store path.
+
+`programs.fish.generateCompletions = false` in both home-manager and the NixOS module. `pkgs-unstable.fish` is the 4.x Rust rewrite, which dropped `share/fish/tools/create_manpage_completions.py`. Home-manager's generator builds a `<pkg>-fish-completions` derivation per `home.packages` entry that invokes that script and fails for every package (bat, for instance); packages that ship fish completions provide them natively under `share/fish/vendor_completions.d/`, which fish auto-loads.
+
+The `dotnix.apps.fish.loginShell` option and its `programs.fish` block exist only in the NixOS module (`modules/nixos/dotnix/apps/fish.nix`). nix-darwin vendors its own `programs.fish` module without `generateCompletions`, and the module system's unknown-option check ignores `mkIf` conditions, so merely mentioning the option in a shared module breaks darwin evaluation. poi and taihou enable it so that ssh, Eternal Terminal and rex sessions land directly in fish, the interactive shell everywhere else.
+
+The proxy helpers (`with-proxy`, `with-direct`, `proxy-on`, `proxy-off` and the `proxyUrl` option) are NixOS-only: they point at the local mihomo mixed port, which does not exist on darwin, so registering them there would be misleading. All `proxyUrl`-dependent logic sits inside the lazily bound `proxyHelpers`, so it never evaluates on darwin where the option is absent, and the functions block is empty when `proxyUrl` is null. `no_proxy` always lists `localhost`, `127.0.0.1` and `::1`, plus the proxy's own host unless it is one of them, so the proxy is never asked to reach itself.
+
+On darwin, `programs.fish.loginShellInit` prepends every entry of `osConfig.environment.profiles` with `/bin` appended (nix-darwin#122: the profile PATH is missing from fish login shells). The values are store and profile paths, so wrapping each in plain double quotes is enough: none contains a double quote, and quoting covers the unlikely case of a space.

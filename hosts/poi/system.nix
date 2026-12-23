@@ -11,13 +11,11 @@ in {
   systemd.services.NetworkManager-wait-online.enable = false;
 
   boot = {
-    # Bootloader.
     loader.systemd-boot.enable = true;
     loader.efi.canTouchEfiVariables = true;
     initrd.systemd.network.wait-online.enable = false;
   };
 
-  # Configure keymap in X11
   services.xserver.xkb = {
     layout = "us";
     variant = "";

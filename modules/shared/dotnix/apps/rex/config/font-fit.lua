@@ -1,5 +1,3 @@
--- Run on the Mac: rex do ~/.config/rex/font-fit.lua [client=<id|label>] [session=<id>] [dry_run=true]
--- A remote invocation must supply display={client_id,width_pt,height_pt,default_font_pt,...} via --args.
 local args = rex.args
 local api = rex
 local session_id = args.session or rex.session_id
@@ -245,12 +243,10 @@ local function perform(action, block_id, allow_disabled_reset)
   return true
 end
 
--- Reset uses this client's preference, independent of the shared terminal grid's owner.
 local ok, failure = pcall(function()
   for _, pane in ipairs(panes) do
     if foreground_only then check_foreground() end
     if not active_only and focus(pane.block_id) then rex.sleep(0.3) end
-    -- Reset is disabled when already at the default; no font change is needed.
     perform("client.font.reset", pane.block_id, true)
     for _ = 1, pane.steps do
       rex.sleep(0.15)

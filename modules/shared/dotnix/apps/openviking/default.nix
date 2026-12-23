@@ -36,8 +36,6 @@ in {
     ];
 
     home-manager = dotnix-utils.hm.hmConfig {
-      # agenix owns the credential; derive the connection file the OpenViking
-      # CLI and plugins read from it rather than keeping a second copy.
       home.activation.openviking-client-config = hm-dag.entryAfter ["linkGeneration"] ''
         if [ -r ${lib.escapeShellArg keyPath} ]; then
           $DRY_RUN_CMD install -d -m 700 ${lib.escapeShellArg "${homeDir}/.openviking"}

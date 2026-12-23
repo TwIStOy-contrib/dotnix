@@ -40,9 +40,6 @@
     };
   };
 
-  # Each catppuccin theme TOML only defines its own
-  # [palettes.catppuccin_<flavor>] table; pick the one for the requested
-  # flavor and select it as the active palette.
   withFlavor = flavor:
     commonSettings
     // (lib.importTOML "${theme-catppuccin}/themes/${flavor}.toml")
@@ -61,15 +58,9 @@ in {
         enableZshIntegration = true;
         enableFishIntegration = true;
 
-        # starship.toml is the dark (default/fallback) variant. The light
-        # variant lives in starship-light.toml and is selected via
-        # STARSHIP_CONFIG in the fish init below.
         settings = withFlavor "mocha";
       };
 
-      # starship has no native dark/light support (starship/starship#6991);
-      # follow TERM_THEME via an --on-variable handler (TERM_THEME is itself
-      # driven by fish's fish_terminal_color_theme, see dotnix.apps.fish).
       programs.fish.interactiveShellInit = ''
         function _dotnix_sync_starship_config --on-variable TERM_THEME
             if test "$TERM_THEME" = light

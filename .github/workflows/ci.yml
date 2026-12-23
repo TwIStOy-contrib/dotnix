@@ -84,8 +84,6 @@ jobs:
         if: runner.os == 'Linux'
         uses: jlumbroso/free-disk-space@main
         with:
-          # Must run before setup-just: this step wipes the runner tool cache
-          # where setup-just installs the just binary.
           preinstalled-runtimes: true
           android: true
           dotnet: true
@@ -96,8 +94,6 @@ jobs:
       - uses: extractions/setup-just@v4
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      # Retry once: fresh channel revs occasionally require source builds whose
-      # check phases are flaky or runners run out of disk mid-build.
       - run: just ci-${{ matrix.host_name }} || just ci-${{ matrix.host_name }}
       - name: Push to Cachix
         uses: cachix/cachix-action@v18
