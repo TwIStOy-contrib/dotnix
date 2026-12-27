@@ -17,6 +17,7 @@ in {
   config = lib.mkIf cfg.enable {
     dotnix = {
       apps = enableModules [
+        "antigravity-cli"
         "atuin"
         "bat"
         "direnv"
