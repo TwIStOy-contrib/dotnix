@@ -1,14 +1,13 @@
 {
   config,
-  inputs,
   lib,
+  llm-agents,
   pkgs,
   pkgs-unstable,
   dotnix-utils,
   ...
 }: let
   cfg = config.dotnix.apps.herdr;
-  herdr = inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default;
   settingsFormat = pkgs.formats.toml {};
   fish = pkgs-unstable.fish;
   herdrConfig = {
@@ -27,8 +26,9 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    dotnix.hm.packages = [
+    dotnix.hm.packages = with llm-agents; [
       herdr
+      herdr-core
     ];
 
     home-manager = dotnix-utils.hm.hmConfig {
