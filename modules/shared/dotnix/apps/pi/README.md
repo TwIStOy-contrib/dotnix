@@ -1,10 +1,14 @@
-# Pi static settings
+# Pi settings
 
-When `dotnix.apps.pi.enable` is true, Home Manager publishes two JSON files for `htw pi-config`:
+When `dotnix.apps.pi.enable` is true, Home Manager merges the declared settings into the writable `$HOME/.pi/agent/settings.json` during activation:
 
-```text
-$HOME/.config/htw/pi-config/recommended.json
-$HOME/.config/htw/pi-config/enforced.json
-```
+- `retry.maxRetries = 100`
+- `tuiMode = "fullscreen"`
+- `terminal.showTerminalProgress = true`
+- `enableInstallTelemetry = false`
+- `defaultProjectTrust = "always"`
+- `hideThinkingBlock = true`
 
-Both documents are strict JSON objects. Their values come from `dotnix.apps.pi.recommendedSettings` and `dotnix.apps.pi.enforcedSettings`, respectively. Empty and nested objects are valid.
+Declared values are restored on every activation. Pi continues to own undeclared fields such as theme, model selection, thinking levels, packages, and changelog bookkeeping. Stop Pi before activation to avoid concurrent writes.
+
+The app keeps using the existing wrapped Pi package; the Home Manager module only manages configuration.
