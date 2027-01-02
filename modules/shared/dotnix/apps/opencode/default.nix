@@ -13,36 +13,32 @@
   zAiApiKeyPath = config.age.secrets."z-ai-api-key".path;
 
   opencodeConfig = {
-    "$schema" = "https://opencode.ai/config.json";
-    autoupdate = false;
-    provider = {
+    update = "disable";
+    providers = {
       zai-coding-plan = {
-        options = {
+        settings = {
           apiKey = "{file:${zAiApiKeyPath}}";
         };
       };
     };
     mcp = {
-      web-search-prime = {
-        type = "remote";
-        url = "https://api.z.ai/api/mcp/web_search_prime/mcp";
-        headers = {
-          Authorization = "Bearer {file:${zAiApiKeyPath}}";
+      servers = {
+        web-search-prime = {
+          type = "remote";
+          url = "https://api.z.ai/api/mcp/web_search_prime/mcp";
+          headers = {
+            Authorization = "Bearer {file:${zAiApiKeyPath}}";
+          };
         };
-      };
-      web-reader = {
-        type = "remote";
-        url = "https://api.z.ai/api/mcp/web_reader/mcp";
-        headers = {
-          Authorization = "Bearer {file:${zAiApiKeyPath}}";
+        web-reader = {
+          type = "remote";
+          url = "https://api.z.ai/api/mcp/web_reader/mcp";
+          headers = {
+            Authorization = "Bearer {file:${zAiApiKeyPath}}";
+          };
         };
       };
     };
-  };
-
-  tuiConfig = {
-    "$schema" = "https://opencode.ai/tui.json";
-    theme = "catppuccin";
   };
 
   claudeSkills = pkgs.fetchFromGitHub {
@@ -64,14 +60,12 @@ in {
     ];
 
     home-manager = dotnix-utils.hm.hmConfig {
-      xdg.configFile."opencode/opencode.json" = {
-        text = builtins.toJSON opencodeConfig;
-        force = true;
-      };
-
-      xdg.configFile."opencode/tui.json" = {
-        text = builtins.toJSON tuiConfig;
-        force = true;
+      programs.opencode = {
+        enable = true;
+        package = null;
+        mutableSettings = true;
+        settings = opencodeConfig;
+        cli.theme.name = "catppuccin";
       };
 
       home = {
