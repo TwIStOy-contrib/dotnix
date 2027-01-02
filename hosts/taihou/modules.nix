@@ -83,5 +83,8 @@ in {
     services.rex = {
       enable = true;
     };
+    services.kettu = {
+      enable = true;
+    };
   };
 }
