@@ -14,6 +14,7 @@
 
   opencodeConfig = {
     update = "disable";
+    plugins = lib.optional config.dotnix.apps.openviking.enable "@openviking/opencode-plugin@2026.12.31";
     providers = {
       zai-coding-plan = {
         settings = {
