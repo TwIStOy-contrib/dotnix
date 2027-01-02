@@ -5,14 +5,18 @@
   dotnix-utils,
   dotnix-constants,
   dotnix-pkgs,
+  inputs,
   ...
 }: let
   cfg = config.dotnix.apps.opencode;
+  hm-lib = inputs.home-manager.lib.hm;
   inherit (dotnix-constants) user;
   homeDir = config.users.users."${user.name}".home;
   zAiApiKeyPath = config.age.secrets."z-ai-api-key".path;
+  jsonFormat = pkgs.formats.json {};
 
   opencodeConfig = {
+    "$schema" = "https://opencode.ai/config.json";
     update = "disable";
     plugins = lib.optional config.dotnix.apps.openviking.enable "@openviking/opencode-plugin@2026.12.31";
     providers = {
@@ -65,11 +69,22 @@ in {
         enable = true;
         package = null;
         mutableSettings = true;
-        settings = opencodeConfig;
         cli.theme.name = "catppuccin";
       };
 
       home = {
+        activation.opencodeMutableSettings = hm-lib.dag.entryAfter ["linkGeneration"] (
+          hm-lib.generators.mkImpureConfigMerger {
+            inherit pkgs;
+            format = "json";
+            empty = "{}";
+            jqOperation = "$dynamic * $static";
+            path = "${homeDir}/.config/opencode/opencode.json";
+            staticSettings = jsonFormat.generate "opencode.json" opencodeConfig;
+            mode = "600";
+          }
+        );
+
         file = {
           "${homeDir}/.opencode/scripts" = {
             source = ./scripts;
